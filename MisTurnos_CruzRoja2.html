@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta charset="UTF-8">
+<title>MisTurnos CR</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MisTurnos">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0f13">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgcng9IjQwIiBmaWxsPSIjMGYwZjEzIi8+PHJlY3QgeD0iNzUiIHk9IjMwIiB3aWR0aD0iMzAiIGhlaWdodD0iMTIwIiByeD0iOCIgZmlsbD0iI2U4NDg1NSIvPjxyZWN0IHg9IjMwIiB5PSI3NSIgd2lkdGg9IjEyMCIgaGVpZ2h0PSIzMCIgcng9IjgiIGZpbGw9IiNlODQ4NTUiLz48L3N2Zz4=">
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0f0f13;--surface:#1a1a22;--surface2:#22222e;--border:#ffffff14;--border2:#ffffff22;
+  --text:#f0eff8;--text2:#9997b0;--text3:#5e5c78;
+  --red:#e84855;--red-soft:#e8485522;--green:#22c55e;--green-soft:#22c55e22;
+  --blue:#4f8ef7;--blue-soft:#4f8ef722;--amber:#f59e0b;--amber-soft:#f59e0b22;
+  --purple:#a78bfa;--purple-soft:#a78bfa22;
+  --radius:14px;--radius-sm:8px;--radius-lg:20px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;overflow-x:hidden;}
+.app{max-width:420px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:90px;}
+.topbar{padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:0.5px solid var(--border);}
+.topbar-title{font-size:18px;font-weight:700;letter-spacing:-0.3px;}
+.topbar-logo{display:flex;align-items:center;gap:8px;}
+.logo-dot{width:28px;height:28px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#fff;}
+.tab-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:var(--surface);border-top:0.5px solid var(--border2);display:flex;z-index:100;padding:8px 0 20px;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;cursor:pointer;transition:all .2s;border:none;background:none;}
+.tab i{font-size:20px;color:var(--text3);transition:color .2s;}
+.tab span{font-size:10px;color:var(--text3);transition:color .2s;font-weight:500;}
+.tab.active i,.tab.active span{color:var(--red);}
+.screen{padding:16px 20px;}
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.card-lg{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:12px;}
+.hero-card{background:linear-gradient(135deg,#e8485520,#4f8ef720);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px;position:relative;overflow:hidden;}
+.hero-card::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:var(--red);opacity:.08;border-radius:50%;}
+.hero-amount{font-size:38px;font-weight:800;letter-spacing:-1px;color:var(--text);}
+.hero-label{font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:500;}
+.hero-sub{font-size:13px;color:var(--text2);margin-top:8px;}
+.hero-sub span{color:var(--green);font-weight:600;}
+.hero-ghost{margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border2);display:flex;align-items:center;gap:6px;}
+.hero-ghost-label{font-size:12px;color:var(--purple);font-weight:500;}
+.hero-ghost-val{font-size:14px;color:var(--purple);font-weight:700;}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.stat{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;}
+.stat-val{font-size:22px;font-weight:700;letter-spacing:-0.5px;}
+.stat-lbl{font-size:11px;color:var(--text2);margin-top:2px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;}
+.section-title{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;margin-top:4px;}
+.turno-item{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .15s;}
+.turno-item.ghost{background:transparent;border:1.5px dashed var(--purple);opacity:.85;}
+.turno-icon{width:40px;height:40px;background:var(--red-soft);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.turno-icon.ghost-icon{background:var(--purple-soft);}
+.turno-icon i{color:var(--red);font-size:20px;}
+.turno-icon.ghost-icon i{color:var(--purple);}
+.turno-info{flex:1;min-width:0;}
+.turno-lugar{font-size:14px;font-weight:600;}
+.turno-detail{font-size:12px;color:var(--text2);margin-top:2px;}
+.turno-amount{text-align:right;flex-shrink:0;}
+.turno-total{font-size:16px;font-weight:700;color:var(--green);}
+.turno-total.ghost-total{color:var(--purple);font-size:14px;}
+.turno-extra{font-size:11px;color:var(--text2);}
+.btn{border:none;border-radius:var(--radius-sm);padding:12px 20px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;}
+.btn-primary{background:var(--red);color:#fff;}
+.btn-ghost-purple{background:var(--purple-soft);color:var(--purple);border:1.5px dashed var(--purple);}
+.btn-secondary{background:var(--surface2);color:var(--text);border:0.5px solid var(--border2);}
+.fab{position:fixed;bottom:90px;right:calc(50% - 210px + 20px);width:56px;height:56px;background:var(--red);border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #e8485550;z-index:50;}
+@media(max-width:420px){.fab{right:20px;}}
+.fab i{color:#fff;font-size:26px;}
+.form-group{margin-bottom:16px;}
+.form-label{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.5px;}
+.form-input{background:var(--surface2);border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;font-size:15px;color:var(--text);width:100%;outline:none;transition:border .15s;}
+.form-input:focus{border-color:var(--red);}
+.form-input::placeholder{color:var(--text3);}
+select.form-input option{background:var(--surface2);}
+.toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.toggle-btn{background:var(--surface2);border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:10px;text-align:center;cursor:pointer;font-size:13px;font-weight:600;color:var(--text2);transition:all .15s;}
+.toggle-btn.active{background:var(--red-soft);border-color:var(--red);color:var(--red);}
+.toggle-btn.active-ghost{background:var(--purple-soft);border-color:var(--purple);color:var(--purple);}
+.toggle-btn3{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;}
+.ghost-banner{background:var(--purple-soft);border:1.5px dashed var(--purple);border-radius:var(--radius);padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.ghost-banner i{color:var(--purple);font-size:20px;}
+.ghost-banner span{color:var(--purple);font-size:13px;font-weight:600;}
+.calc-preview{background:var(--surface2);border:0.5px solid var(--border2);border-radius:var(--radius);padding:14px;margin-top:8px;}
+.calc-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;}
+.calc-row.total{border-top:0.5px solid var(--border2);margin-top:6px;padding-top:10px;font-weight:700;font-size:15px;}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.pill-green{background:var(--green-soft);color:var(--green);}
+.pill-blue{background:var(--blue-soft);color:var(--blue);}
+.pill-amber{background:var(--amber-soft);color:var(--amber);}
+.pill-purple{background:var(--purple-soft);color:var(--purple);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;}
+.cal-day-hdr{text-align:center;font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;padding:4px 0;}
+.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:12px;font-weight:500;position:relative;}
+.cal-day.has-turno{background:var(--red-soft);color:var(--red);}
+.cal-day.has-ghost{background:var(--purple-soft);color:var(--purple);}
+.cal-day.today{border:1.5px solid var(--red);}
+.cal-dot{width:4px;height:4px;border-radius:50%;background:var(--red);position:absolute;bottom:3px;}
+.cal-dot.ghost-dot{background:var(--purple);}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-left:4px;}
+.badge-green{background:var(--green-soft);color:var(--green);}
+.badge-purple{background:var(--purple-soft);color:var(--purple);}
+.divider{height:0.5px;background:var(--border);margin:12px 0;}
+.empty{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty i{font-size:48px;margin-bottom:12px;display:block;}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:0.5px solid var(--border);}
+.settings-row:last-child{border-bottom:none;}
+.settings-label{font-size:14px;font-weight:500;}
+.settings-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+.settings-input{background:var(--surface2);border:0.5px solid var(--border2);border-radius:6px;padding:6px 10px;font-size:14px;color:var(--text);width:90px;text-align:right;outline:none;}
+.settings-input:focus{border-color:var(--red);}
+.week-bar{display:flex;align-items:flex-end;gap:4px;height:100px;margin:8px 0 4px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px;}
+.bar-fill{width:100%;background:var(--red);border-radius:3px 3px 0 0;min-height:2px;transition:height .4s;}
+.bar-fill.ghost-bar{background:var(--purple);opacity:.5;}
+.bar-fill.bono-bar{background:var(--amber);opacity:.8;}
+.bar-label{font-size:9px;color:var(--text3);text-transform:uppercase;}
+.bar-val{font-size:9px;color:var(--text2);font-weight:600;}
+.scroll-x{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.scroll-x::-webkit-scrollbar{display:none;}
+.week-chip{flex-shrink:0;background:var(--surface2);border:0.5px solid var(--border2);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--text);}
+.week-chip.active{background:var(--red-soft);border-color:var(--red);color:var(--red);}
+
+/* ── Cruz Roja Hero Widget Animations ── */
+@keyframes crHeartbeat{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 6px rgba(232,72,85,0.12),0 8px 32px rgba(232,72,85,0.4);}
+  30%{transform:scale(1.06);box-shadow:0 0 0 10px rgba(232,72,85,0.18),0 12px 40px rgba(232,72,85,0.55);}
+  50%{transform:scale(1);box-shadow:0 0 0 6px rgba(232,72,85,0.12),0 8px 32px rgba(232,72,85,0.4);}
+  70%{transform:scale(1.04);box-shadow:0 0 0 8px rgba(232,72,85,0.15),0 10px 36px rgba(232,72,85,0.48);}
+}
+@keyframes crOrbit{
+  from{transform:rotate(0deg);}
+  to{transform:rotate(360deg);}
+}
+@keyframes crRingPulse{
+  0%,100%{opacity:0.4;transform:scale(1);}
+  50%{opacity:1;transform:scale(1.04);}
+}
+@keyframes crShimmer{
+  0%{background-position:200% center;}
+  100%{background-position:-200% center;}
+}
+@keyframes crFadeUp{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useMemo,useRef}=React;
+
+// ── CONFIG ──
+const DEFAULT_CONFIG={precioPorHora:9.5,precioPorExtra:1,miNombre:'Marcos Antón Pina'};
+const LUGARES=["Alicante","Elche","Murcia","Benidorm","Torrevieja","Orihuela","Elda","Petrer","Villena","Alcoy","Denia","Jávea","Calpe","Gandía","Valencia"];
+const DIAS=['L','M','X','J','V','S','D'];
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+// ── STORAGE ──
+function getConfig(){try{return {...DEFAULT_CONFIG,...JSON.parse(localStorage.getItem('crconfig'))};}catch{return DEFAULT_CONFIG;}}
+function saveConfig(c){localStorage.setItem('crconfig',JSON.stringify(c));}
+function getTurnos(){try{return JSON.parse(localStorage.getItem('crturnos'))||[];}catch{return [];}}
+function saveTurnos(t){localStorage.setItem('crturnos',JSON.stringify(t));}
+function getBonos(){try{return JSON.parse(localStorage.getItem('crbonos'))||[];}catch{return [];}}
+function saveBonos(b){localStorage.setItem('crbonos',JSON.stringify(b));}
+function getCiudades(){try{return JSON.parse(localStorage.getItem('crciudades'))||{};}catch{return {};}}
+function saveCiudades(c){localStorage.setItem('crciudades',JSON.stringify(c));}
+function getAnalisis(){try{return JSON.parse(localStorage.getItem('cranalisis'))||[];}catch{return [];}}
+function saveAnalisis(a){localStorage.setItem('cranalisis',JSON.stringify(a));}
+
+// ── CALC ──
+function calcTurno(t,cfg){
+  const horas=t.numTurnos*4;
+  const obj=t.numTurnos*30;
+  const extra=Math.max(0,(t.boletos||0)-obj);
+  const base=horas*cfg.precioPorHora;
+  const dinExtra=extra*cfg.precioPorExtra;
+  const dinTransporte=(t.horasTransporte||0)*cfg.precioPorHora;
+  const bonos=t.bono||0;
+  return{horas,obj,extra,base,dinExtra,horasTransporte:t.horasTransporte||0,dinTransporte,bonos,total:base+dinExtra+dinTransporte+bonos};
+}
+function fmt(n){return(+n).toFixed(2)+'€';}
+function getWeekDates(offset=0){
+  const now=new Date();const day=now.getDay();
+  const diff=now.getDate()-day+(day===0?-6:1)+offset*7;
+  const mon=new Date(now);mon.setDate(diff);
+  return Array.from({length:7},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d.toISOString().slice(0,10);});
+}
+
+// ── PDF EXPORT ──
+function exportPDF(turnos,bonos,analisis,config){
+  const real=[...turnos.filter(t=>!t.fantasma)].sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const now=new Date();
+  const fmtN=n=>(+n).toFixed(2)+'€';
+  const fmtDate=d=>{const x=new Date(d+'T12:00:00');return x.toLocaleDateString('es-ES',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});};
+  const DIAS_ES=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const MESES_ES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+  // ── Totales globales ──
+  const tot=real.reduce((a,t)=>{
+    const c=calcTurno(t,config);
+    return{total:a.total+c.total,horas:a.horas+c.horas,horasTransporte:a.horasTransporte+c.horasTransporte,boletos:a.boletos+(t.boletos||0),extra:a.extra+c.dinExtra,base:a.base+c.base,numTurnos:a.numTurnos+t.numTurnos};
+  },{total:0,horas:0,horasTransporte:0,boletos:0,extra:0,base:0,numTurnos:0});
+  const totBonos=bonos.reduce((a,b)=>a+b.importe,0);
+  const grandTotal=tot.total+totBonos;
+
+  // ── Por mes ──
+  const monthMap={};
+  real.forEach(t=>{
+    const d=new Date(t.fecha+'T12:00:00');
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    const label=MESES_ES[d.getMonth()]+' '+d.getFullYear();
+    if(!monthMap[key])monthMap[key]={label,turnos:[],total:0,horas:0,horasTransporte:0,boletos:0,extra:0,base:0,numTurnos:0,bonos:0};
+    const c=calcTurno(t,config);
+    monthMap[key].turnos.push(t);
+    monthMap[key].total+=c.total;monthMap[key].horas+=c.horas;monthMap[key].horasTransporte+=c.horasTransporte;
+    monthMap[key].boletos+=(t.boletos||0);monthMap[key].extra+=c.dinExtra;monthMap[key].base+=c.base;monthMap[key].numTurnos+=t.numTurnos;
+  });
+  bonos.forEach(b=>{
+    const d=new Date(b.fecha+'T12:00:00');
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    if(monthMap[key])monthMap[key].bonos+=b.importe;
+  });
+  const months=Object.entries(monthMap).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>v);
+
+  // ── Filas de turnos detalle ──
+  const turnRows=real.map(t=>{
+    const c=calcTurno(t,config);
+    const d=new Date(t.fecha+'T12:00:00');
+    return '<tr>'
+      +'<td>'+DIAS_ES[d.getDay()]+' '+t.fecha+'</td>'
+      +'<td>'+(t.lugar||'—')+'</td>'
+      +'<td style="text-align:center">'+t.numTurnos+'</td>'
+      +'<td style="text-align:center">'+c.horas+'h</td>'
+      +'<td style="text-align:center">'+(c.horasTransporte>0?c.horasTransporte+'h':'—')+'</td>'
+      +'<td style="text-align:center">'+(t.boletos||0)+'</td>'
+      +'<td style="text-align:center;color:'+(c.extra>0?'#16a34a':'#999')+'">'+(c.extra>0?'+'+c.extra:'—')+'</td>'
+      +'<td style="text-align:right">'+fmtN(c.base)+'</td>'
+      +'<td style="text-align:right;color:#d97706">'+(c.dinTransporte>0?'+'+fmtN(c.dinTransporte):'—')+'</td>'
+      +'<td style="text-align:right;color:#16a34a">'+(c.dinExtra>0?'+'+fmtN(c.dinExtra):'—')+'</td>'
+      +'<td style="text-align:right;font-weight:700">'+fmtN(c.total)+'</td>'
+      +'</tr>';
+  }).join('');
+
+  // ── Filas resumen por mes ──
+  const monthSections=months.map(m=>{
+    const turnRowsMes=m.turnos.map(t=>{
+      const c=calcTurno(t,config);
+      const d=new Date(t.fecha+'T12:00:00');
+      return '<tr>'
+        +'<td>'+DIAS_ES[d.getDay()]+' '+t.fecha+'</td>'
+        +'<td>'+(t.lugar||'—')+'</td>'
+        +'<td style="text-align:center">'+t.numTurnos+'</td>'
+        +'<td style="text-align:center">'+c.horas+'h</td>'
+        +'<td style="text-align:center">'+(c.horasTransporte>0?c.horasTransporte+'h':'—')+'</td>'
+        +'<td style="text-align:center">'+(t.boletos||0)+'</td>'
+        +'<td style="text-align:center;color:'+(c.extra>0?'#16a34a':'#999')+'">'+(c.extra>0?'+'+c.extra:'—')+'</td>'
+        +'<td style="text-align:right">'+fmtN(c.base)+'</td>'
+        +'<td style="text-align:right;color:#d97706">'+(c.dinTransporte>0?'+'+fmtN(c.dinTransporte):'—')+'</td>'
+        +'<td style="text-align:right;color:#16a34a">'+(c.dinExtra>0?'+'+fmtN(c.dinExtra):'—')+'</td>'
+        +'<td style="text-align:right;font-weight:700">'+fmtN(c.total)+'</td>'
+        +'</tr>';
+    }).join('');
+    const bonusMes=bonos.filter(b=>{const d=new Date(b.fecha+'T12:00:00');const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return monthMap[key]&&monthMap[key].label===m.label;});
+    const TIPO_LABEL={fijo:'Bono fijo',objetivo:'Por objetivo',especial:'Especial',incentivo:'Incentivo',otro:'Otro'};
+    const bonoRowsMes=bonusMes.map(b=>'<tr style="background:#fffbeb"><td colspan="7">⭐ '+b.fecha+' · '+(TIPO_LABEL[b.tipo]||b.tipo)+' · '+b.concepto+'</td><td colspan="3" style="text-align:right;color:#d97706">Bono</td><td style="text-align:right;font-weight:700;color:#d97706">+'+fmtN(b.importe)+'</td></tr>').join('');
+    return '<div class="month-block">'
+      +'<div class="month-title">'+m.label+'</div>'
+      +'<div class="month-summary">'
+        +'<div class="ms"><div class="ms-val">'+m.numTurnos+'</div><div class="ms-lbl">Turnos</div></div>'
+        +'<div class="ms"><div class="ms-val">'+m.horas+'h</div><div class="ms-lbl">H. trabajo</div></div>'
+        +'<div class="ms"><div class="ms-val">'+(m.horasTransporte>0?m.horasTransporte+'h':'—')+'</div><div class="ms-lbl">H. transporte</div></div>'
+        +'<div class="ms"><div class="ms-val">'+m.boletos+'</div><div class="ms-lbl">Boletos</div></div>'
+        +'<div class="ms"><div class="ms-val" style="color:#16a34a">'+m.extra+'</div><div class="ms-lbl">Extras</div></div>'
+        +'<div class="ms green"><div class="ms-val">'+fmtN(m.total+(m.bonos||0))+'</div><div class="ms-lbl">Total mes</div></div>'
+      +'</div>'
+      +'<table><thead><tr><th>Fecha</th><th>Lugar</th><th style="text-align:center">Tur.</th><th style="text-align:center">H.Trab.</th><th style="text-align:center">H.Transp.</th><th style="text-align:center">Boletos</th><th style="text-align:center">Extras</th><th style="text-align:right">Base</th><th style="text-align:right">Transp.</th><th style="text-align:right">Comis.</th><th style="text-align:right">Total</th></tr></thead>'
+      +'<tbody>'+turnRowsMes+bonoRowsMes
+      +'<tr class="total-row"><td colspan="3"><b>TOTAL '+m.label.toUpperCase()+'</b></td>'
+        +'<td style="text-align:center"><b>'+m.horas+'h</b></td>'
+        +'<td style="text-align:center"><b>'+(m.horasTransporte>0?m.horasTransporte+'h':'—')+'</b></td>'
+        +'<td style="text-align:center"><b>'+m.boletos+'</b></td>'
+        +'<td style="text-align:center"><b>'+m.extra+'</b></td>'
+        +'<td style="text-align:right"><b>'+fmtN(m.base)+'</b></td>'
+        +'<td colspan="2" style="text-align:right"><b>+'+fmtN(m.total-m.base)+'</b></td>'
+        +'<td style="text-align:right;color:#16a34a"><b>'+fmtN(m.total+(m.bonos||0))+'</b></td>'
+      +'</tr></tbody></table></div>';
+  }).join('');
+
+  // ── Comparativo ──
+  const todasP=(analisis||[]).flatMap(a=>a.datos||[]);
+  const mediaGrupoIA=todasP.length>0?(todasP.reduce((s,p)=>s+(p.boletos||0),0)/todasP.length):0;
+  const miMedia=tot.numTurnos>0?tot.boletos/tot.numTurnos:0;
+  const percentilIA=todasP.length>0?(todasP.filter(p=>(p.boletos||0)<miMedia).length/todasP.length*100):0;
+
+  const css='*{margin:0;padding:0;box-sizing:border-box;}'
+    +'@page{margin:15mm;}'
+    +'body{font-family:"Segoe UI",Arial,sans-serif;color:#1a1a2e;font-size:12px;line-height:1.5;}'
+    +'.header{background:linear-gradient(135deg,#e84855,#c0392b);color:#fff;padding:22px 26px;border-radius:10px;margin-bottom:20px;}'
+    +'.header h1{font-size:24px;font-weight:800;margin-bottom:4px;}'
+    +'.header .sub{font-size:12px;opacity:.85;margin-bottom:14px;}'
+    +'.header .meta{display:flex;gap:20px;flex-wrap:wrap;}'
+    +'.header .mi{font-size:11px;opacity:.8;}'
+    +'.header .mi b{font-size:15px;display:block;opacity:1;font-weight:800;}'
+    +'.grand{background:#f0fdf4;border:2px solid #16a34a;border-radius:10px;padding:16px 22px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}'
+    +'.grand-val{font-size:32px;font-weight:900;color:#16a34a;letter-spacing:-1px;}'
+    +'.grand-lbl{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}'
+    +'.grand-break{display:flex;gap:20px;flex-wrap:wrap;}'
+    +'.gb{text-align:center;}.gb-val{font-size:16px;font-weight:700;}.gb-lbl{font-size:10px;color:#888;text-transform:uppercase;}'
+    +'h2{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#e84855;margin:24px 0 10px;padding-bottom:6px;border-bottom:2px solid #fde8e9;}'
+    +'.month-block{margin-bottom:32px;page-break-inside:avoid;}'
+    +'.month-title{font-size:16px;font-weight:800;color:#e84855;margin-bottom:10px;padding:8px 0;border-bottom:2px solid #e84855;}'
+    +'.month-summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}'
+    +'.ms{background:#f8f8fc;border-radius:8px;padding:10px 14px;text-align:center;min-width:80px;}'
+    +'.ms.green{background:#f0fdf4;border:1px solid #bbf7d0;}'
+    +'.ms-val{font-size:18px;font-weight:800;color:#1a1a2e;}'
+    +'.ms.green .ms-val{color:#16a34a;}'
+    +'.ms-lbl{font-size:10px;color:#888;text-transform:uppercase;margin-top:2px;}'
+    +'table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:8px;}'
+    +'th{background:#e84855;color:#fff;padding:7px 8px;text-align:left;font-weight:700;font-size:10px;text-transform:uppercase;}'
+    +'td{padding:6px 8px;border-bottom:1px solid #f0f0f0;vertical-align:middle;}'
+    +'tr:nth-child(even) td{background:#fafafa;}'
+    +'.total-row td{font-weight:700;background:#f0fdf4!important;border-top:2px solid #16a34a;font-size:11px;}'
+    +'.comp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}'
+    +'.cg{background:#f8f8fc;border-radius:8px;padding:12px 14px;border-left:3px solid #e84855;}'
+    +'.cg.blue{border-color:#2563eb;background:#f0f9ff;}.cg.green{border-color:#16a34a;background:#f0fdf4;}'
+    +'.cg-val{font-size:20px;font-weight:800;color:#1a1a2e;}.cg.blue .cg-val{color:#2563eb;}.cg.green .cg-val{color:#16a34a;}'
+    +'.cg-lbl{font-size:10px;color:#888;text-transform:uppercase;margin-top:3px;}'
+    +'.footer{margin-top:24px;padding-top:12px;border-top:1px solid #eee;font-size:10px;color:#aaa;display:flex;justify-content:space-between;}'
+    +'@media(max-width:600px){.month-summary{gap:6px;}.ms{min-width:60px;padding:8px;}.ms-val{font-size:14px;}.grand{flex-direction:column;}.comp-grid{grid-template-columns:1fr 1fr;}}';
+
+  const html='<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informe MisTurnos · Cruz Roja · '+now.toLocaleDateString('es-ES')+'</title><style>'+css+'</style></head><body>'
+
+  +'<div class="header">'
+    +'<h1>🩸 Informe de Turnos · Cruz Roja</h1>'
+    +'<p class="sub">Generado el '+now.toLocaleDateString('es-ES',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})+' a las '+now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+'</p>'
+    +'<div class="meta">'
+      +'<div class="mi"><b>'+real.length+'</b>Turnos realizados</div>'
+      +'<div class="mi"><b>'+new Set(real.map(t=>t.fecha)).size+'</b>Días trabajados</div>'
+      +'<div class="mi"><b>'+tot.horas+'h</b>Horas de trabajo</div>'
+      +'<div class="mi"><b>'+(tot.horasTransporte>0?tot.horasTransporte+'h':'—')+'</b>Horas transporte</div>'
+      +'<div class="mi"><b>'+tot.boletos+'</b>Cupones vendidos</div>'
+      +'<div class="mi"><b>'+tot.extra+'</b>Cupones extra</div>'
+      +(bonos.length>0?'<div class="mi"><b>'+bonos.length+'</b>Bonos recibidos</div>':'')
+    +'</div>'
+  +'</div>'
+
+  +'<div class="grand">'
+    +'<div><div class="grand-lbl">💰 Total general acumulado</div><div class="grand-val">'+fmtN(grandTotal)+'</div></div>'
+    +'<div class="grand-break">'
+      +'<div class="gb"><div class="gb-val" style="color:#e84855">'+fmtN(tot.base)+'</div><div class="gb-lbl">Salario base</div></div>'
+      +(tot.horasTransporte>0?'<div class="gb"><div class="gb-val" style="color:#d97706">+'+fmtN(tot.horasTransporte*config.precioPorHora)+'</div><div class="gb-lbl">Transporte</div></div>':'')
+      +(tot.extra>0?'<div class="gb"><div class="gb-val" style="color:#16a34a">+'+fmtN(tot.extra*config.precioPorExtra)+'</div><div class="gb-lbl">Comisiones extra</div></div>':'')
+      +(totBonos>0?'<div class="gb"><div class="gb-val" style="color:#7c3aed">+'+fmtN(totBonos)+'</div><div class="gb-lbl">Bonos</div></div>':'')
+    +'</div>'
+  +'</div>'
+
+  +'<h2>📅 Detalle por mes</h2>'
+  +monthSections
+
+  +((analisis||[]).length>0
+    ?'<h2>🤖 Comparativa con el grupo</h2>'
+    +'<div class="comp-grid">'
+      +'<div class="cg blue"><div class="cg-val">Top '+(100-percentilIA).toFixed(0)+'%</div><div class="cg-lbl">Tu posición en el grupo</div></div>'
+      +'<div class="cg"><div class="cg-val">'+miMedia.toFixed(1)+'</div><div class="cg-lbl">Tu media bol/turno</div></div>'
+      +'<div class="cg '+(miMedia>=mediaGrupoIA?'green':'')+'"><div class="cg-val" style="color:'+(miMedia>=mediaGrupoIA?'#16a34a':'#e84855')+'">'+(miMedia>=mediaGrupoIA?'+':'')+( miMedia-mediaGrupoIA).toFixed(1)+'</div><div class="cg-lbl">vs media del grupo ('+mediaGrupoIA.toFixed(1)+')</div></div>'
+    +'</div>'
+    +'<table><thead><tr><th>Semana</th><th style="text-align:center">Personas</th><th style="text-align:center">Media grupo</th><th style="text-align:center">Top 1</th><th style="text-align:center">Tu media</th><th style="text-align:center">Diferencia</th></tr></thead><tbody>'
+    +(analisis||[]).map(a=>{
+      const med=a.datos&&a.datos.length>0?(a.datos.reduce((s,p)=>s+(p.boletos||0),0)/a.datos.length):0;
+      const t1=a.datos&&a.datos[0];
+      const d=miMedia-med;
+      return'<tr><td><b>'+a.semana+'</b></td><td style="text-align:center">'+a.totalPersonas+'</td><td style="text-align:center">'+med.toFixed(1)+'</td><td style="text-align:center">'+(t1?t1.boletos:'—')+'</td><td style="text-align:center;font-weight:700;color:#2563eb">'+miMedia.toFixed(1)+'</td><td style="text-align:center;font-weight:700;color:'+(d>=0?'#16a34a':'#e84855')+'">'+(d>=0?'+':'')+d.toFixed(1)+'</td></tr>';
+    }).join('')
+    +'</tbody></table>'
+    :'')
+
+  +'<div class="footer"><span>MisTurnos Cruz Roja · '+config.precioPorHora+'€/h · '+config.precioPorExtra+'€/cupón extra</span><span>'+now.toLocaleDateString('es-ES')+' '+now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+'</span></div>'
+  +'</body></html>';
+
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='informe_turnos_'+now.toISOString().slice(0,10)+'.html';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},3000);
+}
+
+// ── HOME ──
+function HomeScreen({turnos,bonos,analisis,config,setScreen,setEditTurno,onLogout,nombreUsuario}){
+  const [weekOffset,setWeekOffset]=useState(0);
+  const weekDates=useMemo(()=>getWeekDates(weekOffset),[weekOffset]);
+  const today=new Date().toISOString().slice(0,10);
+  const nowD=new Date();
+  const [mesOffset,setMesOffset]=useState(0);
+  const mesFecha=new Date(nowD.getFullYear(),nowD.getMonth()+mesOffset,1);
+  const mesAnio=mesFecha.getFullYear();
+  const mesNum=mesFecha.getMonth();
+
+  const weekReal=turnos.filter(t=>!t.fantasma&&weekDates.includes(t.fecha));
+  const weekGhost=turnos.filter(t=>t.fantasma&&weekDates.includes(t.fecha));
+  const weekBonos=bonos.filter(b=>weekDates.includes(b.fecha));
+  const totWeek=weekReal.reduce((a,t)=>{const c=calcTurno(t,config);return{total:a.total+c.total,horas:a.horas+c.horas,boletos:a.boletos+(t.boletos||0)};},{total:0,horas:0,boletos:0});
+  const totWeekGhost=weekGhost.reduce((a,t)=>{const c=calcTurno(t,config);return{total:a.total+c.total};},{total:0});
+  const totWeekBonos=weekBonos.reduce((a,b)=>a+b.importe,0);
+  const allReal=turnos.filter(t=>!t.fantasma);
+  const totAll=allReal.reduce((a,t)=>{const c=calcTurno(t,config);return{total:a.total+c.total,horas:a.horas+c.horas,boletos:a.boletos+(t.boletos||0)};},{total:0,horas:0,boletos:0});
+  const totAllGhost=turnos.filter(t=>t.fantasma).reduce((a,t)=>{const c=calcTurno(t,config);return{total:a.total+c.total};},{total:0});
+  const totAllBonos=bonos.reduce((a,b)=>a+b.importe,0);
+  const grandTotal=totAll.total+totAllBonos;
+
+  // Mes seleccionado
+  const turnosMes=allReal.filter(t=>{const d=new Date(t.fecha+'T12:00:00');return d.getMonth()===mesNum&&d.getFullYear()===mesAnio;});
+  const bonosMes=bonos.filter(b=>{const d=new Date(b.fecha+'T12:00:00');return d.getMonth()===mesNum&&d.getFullYear()===mesAnio;});
+  const totMes=turnosMes.reduce((a,t)=>{const c=calcTurno(t,config);return{total:a.total+c.total,horas:a.horas+c.horas,boletos:a.boletos+(t.boletos||0),extra:a.extra+c.dinExtra,transporte:a.transporte+c.horasTransporte,numTurnos:a.numTurnos+t.numTurnos};},{total:0,horas:0,boletos:0,extra:0,transporte:0,numTurnos:0});
+  const totMesBonos=bonosMes.reduce((a,b)=>a+b.importe,0);
+  const totalMesConBonos=totMes.total+totMesBonos;
+
+  const barMax=Math.max(...weekDates.map(d=>{
+    const vr=turnos.filter(t=>!t.fantasma&&t.fecha===d).reduce((a,t)=>a+calcTurno(t,config).total,0);
+    const vg=turnos.filter(t=>t.fantasma&&t.fecha===d).reduce((a,t)=>a+calcTurno(t,config).total,0);
+    const vb=bonos.filter(b=>b.fecha===d).reduce((a,b)=>a+b.importe,0);
+    return vr+vg+vb;
+  }),1);
+  const sorted=[...turnos].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  return(
+    <div>
+      <div className="topbar">
+        <div className="topbar-logo"><div className="logo-dot">CR</div>
+          <div>
+            <span className="topbar-title">MisTurnos</span>
+            {nombreUsuario&&<div style={{fontSize:10,color:'var(--text2)',lineHeight:1,marginTop:1}}>{nombreUsuario.split(' ')[0]}</div>}
+          </div>
+        </div>
+        <div style={{display:'flex',gap:10,alignItems:'center'}}>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--purple)'}} onClick={()=>exportPDF(turnos,bonos,analisis,config)}>
+            <i className="ti ti-file-type-pdf" style={{fontSize:22}}></i>
+          </button>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)'}} onClick={()=>setScreen('settings')}>
+            <i className="ti ti-settings" style={{fontSize:22}}></i>
+          </button>
+          {onLogout&&<button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text3)'}} onClick={onLogout}>
+            <i className="ti ti-logout" style={{fontSize:20}}></i>
+          </button>}
+        </div>
+      </div>
+      <div className="screen">
+        <div className="hero-card">
+          <div className="hero-label">Total ganado</div>
+          <div className="hero-amount">{fmt(grandTotal)}</div>
+          <div className="hero-sub">{totAll.horas}h trabajadas · {totAll.boletos} boletos
+            {totAllBonos>0&&<span> · <span style={{color:'var(--amber)'}}>+{fmt(totAllBonos)} bonos</span></span>}
+          </div>
+          {totAllGhost.total>0&&(
+            <div className="hero-ghost">
+              <i className="ti ti-ghost" style={{color:'var(--purple)',fontSize:16}}></i>
+              <span className="hero-ghost-label">Potencial fantasmas:</span>
+              <span className="hero-ghost-val">+{fmt(totAllGhost.total)}</span>
+            </div>
+          )}
+        </div>
+
+        {/* ── RECUADRO MENSUAL ── */}
+        <div className="card" style={{marginBottom:12}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+            <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)',padding:'4px 8px'}} onClick={()=>setMesOffset(m=>m-1)}>
+              <i className="ti ti-chevron-left" style={{fontSize:20}}></i>
+            </button>
+            <div style={{textAlign:'center'}}>
+              <div style={{fontSize:14,fontWeight:700}}>{MESES[mesNum]} {mesAnio}</div>
+              {mesOffset===0&&<div style={{fontSize:10,color:'var(--red)',fontWeight:600,textTransform:'uppercase',letterSpacing:'.5px'}}>Este mes</div>}
+            </div>
+            <button style={{background:'none',border:'none',cursor:'pointer',color:mesOffset===0?'var(--text3)':'var(--text2)',padding:'4px 8px'}} onClick={()=>{if(mesOffset<0)setMesOffset(m=>m+1);}}>
+              <i className="ti ti-chevron-right" style={{fontSize:20}}></i>
+            </button>
+          </div>
+
+          {turnosMes.length===0&&totMesBonos===0?(
+            <div style={{textAlign:'center',color:'var(--text3)',fontSize:13,padding:'8px 0'}}>Sin actividad este mes</div>
+          ):(
+            <>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',marginBottom:12}}>
+                <div>
+                  <div style={{fontSize:11,color:'var(--text2)',fontWeight:600,textTransform:'uppercase',letterSpacing:'.5px',marginBottom:3}}>Total del mes</div>
+                  <div style={{fontSize:28,fontWeight:800,letterSpacing:'-0.5px',color:'var(--green)'}}>{fmt(totalMesConBonos)}</div>
+                </div>
+                {totMesBonos>0&&(
+                  <div style={{textAlign:'right'}}>
+                    <div style={{fontSize:11,color:'var(--text2)'}}>Turnos</div>
+                    <div style={{fontSize:14,fontWeight:700}}>{fmt(totMes.total)}</div>
+                    <div style={{fontSize:11,color:'var(--amber)',fontWeight:600}}>+{fmt(totMesBonos)} bonos</div>
+                  </div>
+                )}
+              </div>
+              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8}}>
+                <div style={{background:'var(--surface2)',borderRadius:8,padding:'10px 8px',textAlign:'center'}}>
+                  <div style={{fontSize:17,fontWeight:700}}>{totMes.numTurnos}</div>
+                  <div style={{fontSize:10,color:'var(--text2)',marginTop:2,textTransform:'uppercase'}}>Turnos</div>
+                </div>
+                <div style={{background:'var(--surface2)',borderRadius:8,padding:'10px 8px',textAlign:'center'}}>
+                  <div style={{fontSize:17,fontWeight:700}}>{totMes.horas}h</div>
+                  <div style={{fontSize:10,color:'var(--text2)',marginTop:2,textTransform:'uppercase'}}>H. trabajo</div>
+                </div>
+                <div style={{background:'var(--surface2)',borderRadius:8,padding:'10px 8px',textAlign:'center'}}>
+                  <div style={{fontSize:17,fontWeight:700,color:'var(--blue)'}}>{totMes.boletos}</div>
+                  <div style={{fontSize:10,color:'var(--text2)',marginTop:2,textTransform:'uppercase'}}>Cupones</div>
+                </div>
+                <div style={{background:'var(--surface2)',borderRadius:8,padding:'10px 8px',textAlign:'center'}}>
+                  <div style={{fontSize:17,fontWeight:700,color:'var(--green)'}}>{totMes.extra}</div>
+                  <div style={{fontSize:10,color:'var(--text2)',marginTop:2,textTransform:'uppercase'}}>Extras</div>
+                </div>
+                <div style={{background:'var(--surface2)',borderRadius:8,padding:'10px 8px',textAlign:'center'}}>
+                  <div style={{fontSize:17,fontWeight:700,color:'var(--amber)'}}>{totMes.transporte>0?(+totMes.transporte.toFixed(3))+'h':'—'}</div>
+                  <div style={{fontSize:10,color:'var(--text2)',marginTop:2,textTransform:'uppercase'}}>H. transp.</div>
+                </div>
+                <div style={{background:'var(--surface2)',borderRadius:8,padding:'10px 8px',textAlign:'center'}}>
+                  <div style={{fontSize:17,fontWeight:700,color:'var(--blue)'}}>{totMes.numTurnos>0?(totMes.boletos/totMes.numTurnos).toFixed(1):'—'}</div>
+                  <div style={{fontSize:10,color:'var(--text2)',marginTop:2,textTransform:'uppercase'}}>Media cup.</div>
+                </div>
+                <div style={{background:'var(--green-soft)',border:'0.5px solid var(--green)',borderRadius:8,padding:'10px 8px',textAlign:'center',gridColumn:'1/-1'}}>
+                  <div style={{fontSize:13,color:'var(--text2)',marginBottom:2,textTransform:'uppercase',fontSize:10,letterSpacing:'.5px'}}>Media ganado por turno</div>
+                  <div style={{fontSize:20,fontWeight:800,color:'var(--green)'}}>{totMes.numTurnos>0?fmt(totMes.total/totMes.numTurnos):'—'}</div>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+        <div className="scroll-x" style={{marginBottom:12}}>
+          {[-4,-3,-2,-1,0].map(o=>(
+            <div key={o} className={'week-chip'+(weekOffset===o?' active':'')} onClick={()=>setWeekOffset(o)}>
+              {o===0?'Esta semana':o===-1?'Anterior':MESES[new Date(getWeekDates(o)[0]).getMonth()].slice(0,3)+' '+new Date(getWeekDates(o)[0]).getDate()}
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+            <span style={{fontSize:13,fontWeight:700,color:'var(--text2)',textTransform:'uppercase',letterSpacing:'.5px'}}>{weekOffset===0?'Esta semana':'Semana seleccionada'}</span>
+            <div style={{textAlign:'right'}}>
+              <div style={{fontSize:16,fontWeight:800,color:'var(--green)'}}>{fmt(totWeek.total+totWeekBonos)}</div>
+              {totWeekBonos>0&&<div style={{fontSize:11,color:'var(--amber)',fontWeight:600}}>+{fmt(totWeekBonos)} bonos</div>}
+              {totWeekGhost.total>0&&<div style={{fontSize:11,color:'var(--purple)',fontWeight:600}}>+{fmt(totWeekGhost.total)} fantasma</div>}
+            </div>
+          </div>
+          <div className="week-bar">
+            {weekDates.map((d,i)=>{
+              const vr=turnos.filter(t=>!t.fantasma&&t.fecha===d).reduce((a,t)=>a+calcTurno(t,config).total,0);
+              const vg=turnos.filter(t=>t.fantasma&&t.fecha===d).reduce((a,t)=>a+calcTurno(t,config).total,0);
+              const vb=bonos.filter(b=>b.fecha===d).reduce((a,b)=>a+b.importe,0);
+              const pctR=Math.max((vr/barMax)*90,vr>0?5:0);
+              const pctG=Math.max((vg/barMax)*90,vg>0?5:0);
+              const pctB=Math.max((vb/barMax)*90,vb>0?5:0);
+              const total=vr+vg+vb;
+              return(
+                <div className="bar-col" key={d}>
+                  <div className="bar-val">{total>0?Math.round(total)+'€':''}</div>
+                  <div style={{display:'flex',flexDirection:'column',alignSelf:'flex-end',width:'100%',gap:1}}>
+                    {vg>0&&<div className="bar-fill ghost-bar" style={{height:pctG+'%'}}></div>}
+                    {vb>0&&<div className="bar-fill bono-bar" style={{height:pctB+'%'}}></div>}
+                    {vr>0&&<div className="bar-fill" style={{height:pctR+'%',opacity:d===today?1:.7}}></div>}
+                  </div>
+                  <div className="bar-label" style={{color:d===today?'var(--red)':'var(--text3)'}}>{DIAS[i]}</div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="stat-row" style={{marginTop:12,marginBottom:0}}>
+            <div className="stat"><div className="stat-val" style={{fontSize:16}}>{totWeek.horas}h</div><div className="stat-lbl">Horas</div></div>
+            <div className="stat"><div className="stat-val" style={{fontSize:16,color:'var(--blue)'}}>{totWeek.boletos}</div><div className="stat-lbl">Boletos</div></div>
+          </div>
+        </div>
+        <div className="section-title">Turnos recientes</div>
+        {sorted.slice(0,12).map(t=>{
+          const c=calcTurno(t,config);
+          const isToday=t.fecha===today;
+          const isFuture=t.fecha>today;
+          return(
+            <div className={'turno-item'+(t.fantasma?' ghost':'')} key={t.id} onClick={()=>{setEditTurno(t);setScreen('add');}}>
+              <div className={'turno-icon'+(t.fantasma?' ghost-icon':'')}><i className={'ti '+(t.fantasma?'ti-ghost':'ti-ticket')}></i></div>
+              <div className="turno-info">
+                <div className="turno-lugar">{t.lugar||'Sin ubicación'}{isToday&&!t.fantasma&&<span className="badge badge-green">Hoy</span>}{t.fantasma&&<span className="badge badge-purple">Fantasma</span>}</div>
+                <div className="turno-detail">{t.fecha} · {c.horas}h · {t.numTurnos} turno{t.numTurnos>1?'s':''} · {t.boletos||0} {t.fantasma?'obj.':'boletos'}</div>
+              </div>
+              <div className="turno-amount">
+                <div className={'turno-total'+(t.fantasma?' ghost-total':'')}>{t.fantasma?'~':''}{fmt(c.total)}</div>
+                {!t.fantasma&&c.extra>0&&<div className="turno-extra">+{c.extra} extra</div>}
+              </div>
+            </div>
+          );
+        })}
+        {turnos.length===0&&<div className="empty"><i className="ti ti-ticket-off"></i>Sin turnos.<br/>Pulsa + para añadir.</div>}
+      </div>
+    </div>
+  );
+}
+
+// ── ADD/EDIT ──
+function AddScreen({turnos,setTurnos,config,editTurno,setEditTurno,setScreen}){
+  const isEdit=!!editTurno;
+  const [fantasma,setFantasma]=useState(editTurno?.fantasma||false);
+  const [fecha,setFecha]=useState(editTurno?.fecha||new Date().toISOString().slice(0,10));
+  const [numTurnos,setNumTurnos]=useState(editTurno?.numTurnos||1);
+  const [lugar,setLugar]=useState(editTurno?.lugar||'');
+  const [lugarCustom,setLugarCustom]=useState('');
+  const [modoCustom,setModoCustom]=useState(false);
+  const [boletos,setBoletos]=useState(editTurno?.boletos||0);
+  const [horasTransporte,setHorasTransporte]=useState(editTurno?.horasTransporte||0);
+  const [bono,setBono]=useState(editTurno?.bono||0);
+  const [notas,setNotas]=useState(editTurno?.notas||'');
+  const [autoFilledFrom,setAutoFilledFrom]=useState('');
+  const ciudades=getCiudades();
+  const lugarFinal=modoCustom?lugarCustom:lugar;
+  const calc=calcTurno({numTurnos,boletos:Number(boletos),horasTransporte:Number(horasTransporte),bono:Number(bono)},config);
+  const ciudadesExtras=Object.keys(ciudades).filter(c=>!LUGARES.includes(c));
+  const todasCiudades=[...LUGARES,...ciudadesExtras];
+
+  function handleLugarChange(val){
+    setLugar(val);
+    if(ciudades[val]!==undefined&&!isEdit){setHorasTransporte(ciudades[val]);setAutoFilledFrom(val);}
+  }
+  function handleCustomLugar(val){
+    setLugarCustom(val);
+    const key=Object.keys(ciudades).find(k=>k.toLowerCase()===val.trim().toLowerCase());
+    if(key&&!isEdit){setHorasTransporte(ciudades[key]);setAutoFilledFrom(key);}
+  }
+  function handleSave(){
+    if(!fecha){alert('Elige una fecha');return;}
+    const ciudad=lugarFinal.trim();
+    if(ciudad&&Number(horasTransporte)>0){
+      const mem=getCiudades();mem[ciudad]=Number(horasTransporte);saveCiudades(mem);
+    }
+    const turno={id:isEdit?editTurno.id:Date.now().toString(),fantasma,fecha,numTurnos:Number(numTurnos),lugar:ciudad,boletos:Number(boletos),horasTransporte:Number(horasTransporte),bono:Number(bono),notas};
+    const updated=isEdit?turnos.map(t=>t.id===turno.id?turno:t):[...turnos,turno];
+    saveTurnos(updated);setTurnos(updated);setEditTurno(null);setScreen('home');
+  }
+  function handleDelete(){
+    if(confirm('¿Eliminar este turno?')){const updated=turnos.filter(t=>t.id!==editTurno.id);saveTurnos(updated);setTurnos(updated);setEditTurno(null);setScreen('home');}
+  }
+  function convertToReal(){
+    const turno={...editTurno,fantasma:false};
+    const updated=turnos.map(t=>t.id===turno.id?turno:t);
+    saveTurnos(updated);setTurnos(updated);setEditTurno(null);setScreen('home');
+  }
+  return(
+    <div>
+      <div className="topbar">
+        <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)',display:'flex',alignItems:'center',gap:6}} onClick={()=>{setEditTurno(null);setScreen('home');}}>
+          <i className="ti ti-arrow-left" style={{fontSize:20}}></i>Volver
+        </button>
+        <span className="topbar-title">{isEdit?(editTurno.fantasma?'Editar fantasma':'Editar turno'):(fantasma?'Nuevo fantasma':'Nuevo turno')}</span>
+        {isEdit&&<button style={{background:'none',border:'none',cursor:'pointer',color:'var(--red)'}} onClick={handleDelete}><i className="ti ti-trash" style={{fontSize:20}}></i></button>}
+      </div>
+      <div className="screen">
+        {!isEdit&&(
+          <div className="form-group">
+            <label className="form-label">Tipo de turno</label>
+            <div className="toggle-row">
+              <div className={'toggle-btn'+((!fantasma)?' active':'')} onClick={()=>setFantasma(false)}><i className="ti ti-ticket" style={{fontSize:14,marginRight:4}}></i>Real</div>
+              <div className={'toggle-btn'+(fantasma?' active-ghost':'')} onClick={()=>setFantasma(true)}><i className="ti ti-ghost" style={{fontSize:14,marginRight:4}}></i>Fantasma</div>
+            </div>
+          </div>
+        )}
+        {(fantasma||editTurno?.fantasma)&&(<div className="ghost-banner"><i className="ti ti-ghost"></i><span>Turno planificado · El importe es potencial</span></div>)}
+        <div className="form-group">
+          <label className="form-label">Fecha</label>
+          <input type="date" className="form-input" value={fecha} onChange={e=>setFecha(e.target.value)}/>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Número de turnos</label>
+          <div className="toggle-btn3">
+            {[0.5,1,1.5,2].map(v=>(
+              <div key={v} className={'toggle-btn'+(numTurnos===v?' active':'')} onClick={()=>setNumTurnos(v)}>{v}t<br/><span style={{fontSize:10,fontWeight:400}}>{v*4}h</span></div>
+            ))}
+          </div>
+        </div>
+        <div className="form-group">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>
+            <label className="form-label" style={{margin:0}}>Lugar</label>
+            <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--blue)',fontSize:12,fontWeight:600}} onClick={()=>{setModoCustom(m=>!m);setLugar('');setLugarCustom('');setAutoFilledFrom('');}}>
+              {modoCustom?'← Ver lista':'+ Nueva ciudad'}
+            </button>
+          </div>
+          {!modoCustom?(
+            <select className="form-input" value={lugar} onChange={e=>handleLugarChange(e.target.value)}>
+              <option value="">Seleccionar ciudad...</option>
+              {ciudadesExtras.map(l=><option key={'c'+l} value={l}>📍 {l} · {ciudades[l]}h transporte</option>)}
+              {LUGARES.map(l=><option key={l} value={l}>{l}{ciudades[l]?' · '+ciudades[l]+'h':''}</option>)}
+            </select>
+          ):(
+            <input type="text" className="form-input" value={lugarCustom} onChange={e=>handleCustomLugar(e.target.value)} placeholder="Escribe la ciudad..."/>
+          )}
+          {autoFilledFrom&&<div style={{marginTop:6,fontSize:12,color:'var(--blue)',fontWeight:600}}><i className="ti ti-brain" style={{fontSize:13,marginRight:4}}></i>Horas de transporte autocompletadas desde {autoFilledFrom}</div>}
+        </div>
+        <div className="form-group">
+          <label className="form-label">{fantasma||editTurno?.fantasma?'Boletos objetivo':'Boletos vendidos'}</label>
+          <input type="number" className="form-input" value={boletos} onChange={e=>setBoletos(e.target.value)} min="0" placeholder="0"/>
+          {!fantasma&&!editTurno?.fantasma&&Number(boletos)>calc.obj&&<div style={{marginTop:6,fontSize:12,color:'var(--green)',fontWeight:600}}>✓ {Number(boletos)-calc.obj} sobre objetivo → +{fmt((Number(boletos)-calc.obj)*config.precioPorExtra)}</div>}
+          {(fantasma||editTurno?.fantasma)&&Number(boletos)>calc.obj&&<div style={{marginTop:6,fontSize:12,color:'var(--purple)',fontWeight:600}}>⬡ Si llegas a {boletos}: +{fmt((Number(boletos)-calc.obj)*config.precioPorExtra)} extras</div>}
+        </div>
+        <div className="form-group">
+          <label className="form-label">Horas de transporte</label>
+          <input type="number" className="form-input" value={horasTransporte} onChange={e=>{setHorasTransporte(e.target.value);setAutoFilledFrom('');}} min="0" step="0.5" placeholder="0"/>
+          {Number(horasTransporte)>0&&<div style={{marginTop:6,fontSize:12,color:'var(--blue)',fontWeight:600}}>{horasTransporte}h × {config.precioPorHora}€ = +{fmt(Number(horasTransporte)*config.precioPorHora)}</div>}
+        </div>
+        <div className="form-group">
+          <label className="form-label">Bono (€)</label>
+          <input type="number" className="form-input" value={bono} onChange={e=>setBono(e.target.value)} min="0" step="0.5" placeholder="0.00"/>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Notas</label>
+          <input type="text" className="form-input" value={notas} onChange={e=>setNotas(e.target.value)} placeholder="Observaciones..."/>
+        </div>
+        <div className="calc-preview">
+          <div style={{fontSize:12,fontWeight:700,color:'var(--text3)',textTransform:'uppercase',letterSpacing:'.5px',marginBottom:8}}>{fantasma||editTurno?.fantasma?'💜 Potencial estimado':'Cálculo en tiempo real'}</div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>Base ({calc.horas}h × {config.precioPorHora}€)</span><span><b>{fmt(calc.base)}</b></span></div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>Objetivo</span><span>{calc.obj} boletos</span></div>
+          {calc.extra>0&&<div className="calc-row"><span style={{color:'var(--green)'}}>Extras ({calc.extra})</span><span style={{color:'var(--green)',fontWeight:600}}>+{fmt(calc.dinExtra)}</span></div>}
+          {calc.horasTransporte>0&&<div className="calc-row"><span style={{color:'var(--blue)'}}>Transporte ({calc.horasTransporte}h)</span><span style={{color:'var(--blue)',fontWeight:600}}>+{fmt(calc.dinTransporte)}</span></div>}
+          {calc.bonos>0&&<div className="calc-row"><span style={{color:'var(--amber)'}}>Bono</span><span style={{color:'var(--amber)',fontWeight:600}}>+{fmt(calc.bonos)}</span></div>}
+          <div className="calc-row total"><span>{fantasma||editTurno?.fantasma?'Potencial':'Total'}</span><span style={{color:fantasma||editTurno?.fantasma?'var(--purple)':'var(--green)',fontSize:18}}>{fantasma||editTurno?.fantasma?'~':''}{fmt(calc.total)}</span></div>
+        </div>
+        <div style={{height:16}}></div>
+        {isEdit&&editTurno?.fantasma&&<button className="btn btn-primary" style={{marginBottom:10,background:'var(--green)'}} onClick={convertToReal}><i className="ti ti-check"></i>Convertir a turno real</button>}
+        <button className={'btn '+(fantasma||editTurno?.fantasma?'btn-ghost-purple':'btn-primary')} onClick={handleSave}><i className="ti ti-device-floppy"></i>{isEdit?'Guardar cambios':(fantasma?'Guardar fantasma':'Registrar turno')}</button>
+        <div style={{height:20}}></div>
+      </div>
+    </div>
+  );
+}
+
+// ── STATS ──
+function StatsScreen({turnos,config}){
+  const now=new Date();
+  const [mes,setMes]=useState(now.getMonth());
+  const [anio,setAnio]=useState(now.getFullYear());
+  const real=turnos.filter(t=>!t.fantasma);
+  const turnosMes=real.filter(t=>{const d=new Date(t.fecha+'T12:00:00');return d.getMonth()===mes&&d.getFullYear()===anio;});
+  const totMes=turnosMes.reduce((a,t)=>{const c=calcTurno(t,config);return{total:a.total+c.total,horas:a.horas+c.horas,boletos:a.boletos+(t.boletos||0),extra:a.extra+c.dinExtra,transporte:a.transporte+c.horasTransporte};},{total:0,horas:0,boletos:0,extra:0,transporte:0});
+  const allTime=real.reduce((a,t)=>{const c=calcTurno(t,config);return{total:a.total+c.total,horas:a.horas+c.horas,boletos:a.boletos+(t.boletos||0)};},{total:0,horas:0,boletos:0});
+  const numT=turnosMes.reduce((a,t)=>a+t.numTurnos,0);
+  const semanas={};
+  turnosMes.forEach(t=>{const wk='S'+Math.ceil(new Date(t.fecha+'T12:00:00').getDate()/7);if(!semanas[wk])semanas[wk]=0;semanas[wk]+=calcTurno(t,config).total;});
+  const semanasArr=Object.entries(semanas).map(([k,v])=>({sem:k,val:v}));
+  const maxBar=Math.max(...semanasArr.map(s=>s.val),1);
+  return(
+    <div>
+      <div className="topbar">
+        <span className="topbar-title">Estadísticas</span>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)'}} onClick={()=>{if(mes===0){setMes(11);setAnio(a=>a-1);}else setMes(m=>m-1);}}><i className="ti ti-chevron-left" style={{fontSize:20}}></i></button>
+          <span style={{fontSize:13,fontWeight:600,minWidth:88,textAlign:'center'}}>{MESES[mes].slice(0,3)} {anio}</span>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)'}} onClick={()=>{if(mes===11){setMes(0);setAnio(a=>a+1);}else setMes(m=>m+1);}}><i className="ti ti-chevron-right" style={{fontSize:20}}></i></button>
+        </div>
+      </div>
+      <div className="screen">
+        <div className="hero-card">
+          <div className="hero-label">{MESES[mes]} {anio}</div>
+          <div className="hero-amount">{fmt(totMes.total)}</div>
+          <div className="hero-sub">{turnosMes.length} registros · {totMes.horas}h · {totMes.boletos} boletos</div>
+        </div>
+        <div className="stat-row">
+          <div className="stat"><div className="stat-val" style={{color:'var(--green)'}}>{fmt(totMes.extra)}</div><div className="stat-lbl">Extras boletos</div></div>
+          <div className="stat"><div className="stat-val" style={{color:'var(--blue)'}}>{fmt(numT>0?totMes.total/numT:0)}</div><div className="stat-lbl">Media/turno</div></div>
+        </div>
+        <div className="stat-row">
+          <div className="stat"><div className="stat-val" style={{color:'var(--amber)'}}>{totMes.transporte}h</div><div className="stat-lbl">H. transporte</div></div>
+          <div className="stat"><div className="stat-val" style={{color:'var(--red)'}}>{numT>0?Math.round(totMes.boletos/numT):0}</div><div className="stat-lbl">Boletos/turno</div></div>
+        </div>
+        <div className="card">
+          <div className="section-title" style={{marginBottom:8}}>Ingresos por semana</div>
+          {semanasArr.length>0?(
+            <div className="week-bar" style={{height:120}}>
+              {semanasArr.map((s,i)=>(
+                <div className="bar-col" key={i}>
+                  <div className="bar-val">{Math.round(s.val)}€</div>
+                  <div className="bar-fill" style={{height:Math.max((s.val/maxBar)*90,4)+'%'}}></div>
+                  <div className="bar-label">{s.sem}</div>
+                </div>
+              ))}
+            </div>
+          ):<div style={{textAlign:'center',color:'var(--text3)',padding:'20px 0',fontSize:13}}>Sin datos este mes</div>}
+        </div>
+        <div className="section-title">Total acumulado</div>
+        <div className="card-lg">
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>Total ganado</span><span style={{color:'var(--green)',fontWeight:700,fontSize:16}}>{fmt(allTime.total)}</span></div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>Horas trabajadas</span><span>{allTime.horas}h</span></div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>Boletos vendidos</span><span>{allTime.boletos}</span></div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>Turnos realizados</span><span>{real.length}</span></div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>Media por hora</span><span>{allTime.horas>0?fmt(allTime.total/allTime.horas):'—'}</span></div>
+        </div>
+        <div className="section-title">Mejores días del mes</div>
+        {[...turnosMes].sort((a,b)=>calcTurno(b,config).total-calcTurno(a,config).total).slice(0,5).map(t=>{
+          const c=calcTurno(t,config);
+          return(<div className="turno-item" key={t.id} style={{cursor:'default'}}>
+            <div className="turno-icon"><i className="ti ti-trophy"></i></div>
+            <div className="turno-info"><div className="turno-lugar">{t.lugar||'—'}</div><div className="turno-detail">{t.fecha} · {t.boletos||0} boletos · {c.horas}h</div></div>
+            <div className="turno-amount"><div className="turno-total">{fmt(c.total)}</div>{c.extra>0&&<div className="turno-extra">+{c.extra} extra</div>}</div>
+          </div>);
+        })}
+        {turnosMes.length===0&&<div className="empty" style={{padding:'20px'}}><i className="ti ti-chart-bar"></i>Sin turnos este mes</div>}
+      </div>
+    </div>
+  );
+}
+
+// ── CALENDAR ──
+function CalendarScreen({turnos,config,setEditTurno,setScreen}){
+  const now=new Date();
+  const [mes,setMes]=useState(now.getMonth());
+  const [anio,setAnio]=useState(now.getFullYear());
+  const today=now.toISOString().slice(0,10);
+  const [selDay,setSelDay]=useState(null);
+  const firstDay=new Date(anio,mes,1).getDay();
+  const daysInMonth=new Date(anio,mes+1,0).getDate();
+  const offset=firstDay===0?6:firstDay-1;
+  const byDay={};
+  turnos.forEach(t=>{
+    const d=new Date(t.fecha+'T12:00:00');
+    if(d.getMonth()===mes&&d.getFullYear()===anio){
+      const day=d.getDate();
+      if(!byDay[day])byDay[day]={real:[],ghost:[]};
+      if(t.fantasma)byDay[day].ghost.push(t);else byDay[day].real.push(t);
+    }
+  });
+  const selTurnos=selDay?[...(byDay[selDay]?.real||[]),...(byDay[selDay]?.ghost||[])]:[];
+  return(
+    <div>
+      <div className="topbar">
+        <span className="topbar-title">Calendario</span>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)'}} onClick={()=>{if(mes===0){setMes(11);setAnio(a=>a-1);}else setMes(m=>m-1);setSelDay(null);}}><i className="ti ti-chevron-left" style={{fontSize:20}}></i></button>
+          <span style={{fontSize:13,fontWeight:600,minWidth:88,textAlign:'center'}}>{MESES[mes]} {anio}</span>
+          <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)'}} onClick={()=>{if(mes===11){setMes(0);setAnio(a=>a+1);}else setMes(m=>m+1);setSelDay(null);}}><i className="ti ti-chevron-right" style={{fontSize:20}}></i></button>
+        </div>
+      </div>
+      <div className="screen">
+        <div style={{display:'flex',gap:12,marginBottom:10,fontSize:11,color:'var(--text2)'}}>
+          <span><span style={{display:'inline-block',width:8,height:8,borderRadius:2,background:'var(--red)',marginRight:4}}></span>Real</span>
+          <span><span style={{display:'inline-block',width:8,height:8,borderRadius:2,background:'var(--purple)',marginRight:4}}></span>Fantasma</span>
+        </div>
+        <div className="cal-grid">
+          {DIAS.map(d=><div key={d} className="cal-day-hdr">{d}</div>)}
+          {Array(offset).fill(null).map((_,i)=><div key={'e'+i}></div>)}
+          {Array(daysInMonth).fill(null).map((_,i)=>{
+            const day=i+1;
+            const dateStr=anio+'-'+String(mes+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+            const hasReal=byDay[day]?.real?.length>0;
+            const hasGhost=byDay[day]?.ghost?.length>0;
+            const isSel=selDay===day;
+            let cls='cal-day';
+            if(hasReal&&hasGhost)cls+=' has-turno';
+            else if(hasReal)cls+=' has-turno';
+            else if(hasGhost)cls+=' has-ghost';
+            if(dateStr===today)cls+=' today';
+            return(
+              <div key={day} className={cls} style={isSel?{background:'var(--red)',color:'#fff',borderRadius:8}:{}} onClick={()=>setSelDay(isSel?null:day)}>
+                {day}
+                {(hasReal||hasGhost)&&!isSel&&<div className={'cal-dot'+(hasGhost&&!hasReal?' ghost-dot':'')}></div>}
+              </div>
+            );
+          })}
+        </div>
+        {selDay&&selTurnos.length>0&&(
+          <div style={{marginTop:16}}>
+            <div className="section-title">{selDay} de {MESES[mes]}</div>
+            {selTurnos.map(t=>{const c=calcTurno(t,config);return(
+              <div className={'turno-item'+(t.fantasma?' ghost':'')} key={t.id} onClick={()=>{setEditTurno(t);setScreen('add');}}>
+                <div className={'turno-icon'+(t.fantasma?' ghost-icon':'')}><i className={'ti '+(t.fantasma?'ti-ghost':'ti-ticket')}></i></div>
+                <div className="turno-info"><div className="turno-lugar">{t.lugar||'—'}{t.fantasma&&<span className="badge badge-purple">Fantasma</span>}</div><div className="turno-detail">{c.horas}h · {t.boletos||0} {t.fantasma?'obj':'boletos'}</div></div>
+                <div className="turno-amount"><div className={'turno-total'+(t.fantasma?' ghost-total':'')}>{t.fantasma?'~':''}{fmt(c.total)}</div></div>
+              </div>
+            );})}
+          </div>
+        )}
+        {selDay&&selTurnos.length===0&&<div style={{textAlign:'center',color:'var(--text3)',padding:'20px',fontSize:13}}>Sin turnos el {selDay} de {MESES[mes]}</div>}
+        {!selDay&&<div style={{textAlign:'center',color:'var(--text3)',padding:'24px 20px',fontSize:13}}><i className="ti ti-calendar" style={{fontSize:32,display:'block',marginBottom:8}}></i>Toca un día para ver los turnos</div>}
+      </div>
+    </div>
+  );
+}
+
+// ── SETTINGS ──
+function SettingsScreen({config,setConfig,setScreen,turnos,bonos,analisis}){
+  const [ph,setPh]=useState(config.precioPorHora);
+  const [pe,setPe]=useState(config.precioPorExtra);
+  const [nombre,setNombre]=useState(config.miNombre||'');
+  const [saved,setSaved]=useState(false);
+  const [ciudades,setCiudades]=useState(()=>getCiudades());
+
+  function handleSave(){
+    const nc={precioPorHora:Number(ph),precioPorExtra:Number(pe),miNombre:nombre.trim()};
+    saveConfig(nc);setConfig(nc);setSaved(true);setTimeout(()=>setSaved(false),2000);
+  }
+  function deleteCiudad(c){const m={...ciudades};delete m[c];saveCiudades(m);setCiudades({...m});}
+  function updateCiudadHoras(c,h){const m={...ciudades};m[c]=Number(h);saveCiudades(m);setCiudades({...m});}
+  function exportCSV(){
+    const rows=[['Tipo','Fecha','Turnos','Horas','Lugar','Boletos','Obj','Extra boletos','H.Transporte','Bono','Base€','Extras€','Transporte€','Total€','Notas']];
+    turnos.forEach(t=>{const c=calcTurno(t,config);rows.push([t.fantasma?'Fantasma':'Real',t.fecha,t.numTurnos,c.horas,t.lugar||'',t.boletos||0,c.obj,c.extra,c.horasTransporte,t.bono||0,c.base.toFixed(2),c.dinExtra.toFixed(2),c.dinTransporte.toFixed(2),c.total.toFixed(2),t.notas||'']);});
+    const csv=rows.map(r=>r.join(',')).join('\n');
+    const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='turnos_cruzroja.csv';a.click();
+    URL.revokeObjectURL(url);
+  }
+  const nReal=turnos.filter(t=>!t.fantasma).length;
+  const nGhost=turnos.filter(t=>t.fantasma).length;
+  return(
+    <div>
+      <div className="topbar">
+        <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)',display:'flex',alignItems:'center',gap:6}} onClick={()=>setScreen('home')}>
+          <i className="ti ti-arrow-left" style={{fontSize:20}}></i>Volver
+        </button>
+        <span className="topbar-title">Configuración</span>
+        <button style={{background:saved?'var(--green)':'var(--red)',color:'#fff',border:'none',borderRadius:6,padding:'6px 14px',fontSize:13,fontWeight:600,cursor:'pointer',transition:'background .3s'}} onClick={handleSave}>{saved?'✓ Guardado':'Guardar'}</button>
+      </div>
+      <div className="screen">
+        <div className="card-lg">
+          <div className="section-title">Tu perfil</div>
+          <div className="settings-row">
+            <div><div className="settings-label">Tu nombre</div><div className="settings-sub">Para detectarte en los tops</div></div>
+            <input className="settings-input" type="text" value={nombre} onChange={e=>setNombre(e.target.value)} style={{width:150,textAlign:'left',fontSize:12}} placeholder="Nombre Apellido"/>
+          </div>
+        </div>
+        <div className="card-lg">
+          <div className="section-title">Tarifas</div>
+          <div className="settings-row">
+            <div><div className="settings-label">Precio por hora</div><div className="settings-sub">Salario base y transporte</div></div>
+            <div style={{display:'flex',alignItems:'center',gap:4}}><input className="settings-input" type="number" value={ph} onChange={e=>setPh(e.target.value)} step="0.1"/><span style={{fontSize:13,color:'var(--text2)'}}>€/h</span></div>
+          </div>
+          <div className="settings-row">
+            <div><div className="settings-label">Precio boleto extra</div><div className="settings-sub">Por encima del objetivo</div></div>
+            <div style={{display:'flex',alignItems:'center',gap:4}}><input className="settings-input" type="number" value={pe} onChange={e=>setPe(e.target.value)} step="0.1"/><span style={{fontSize:13,color:'var(--text2)'}}>€</span></div>
+          </div>
+        </div>
+        <div className="card-lg">
+          <div className="section-title">Reglas</div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>0.5t = 2h</span><span className="pill pill-blue">Obj. 15 boletos</span></div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>1t = 4h</span><span className="pill pill-blue">Obj. 30 boletos</span></div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>1.5t = 6h</span><span className="pill pill-blue">Obj. 45 boletos</span></div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>2t = 8h</span><span className="pill pill-blue">Obj. 60 boletos</span></div>
+          <div className="divider"></div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>Boleto extra</span><span className="pill pill-green">+{config.precioPorExtra}€ c/u</span></div>
+          <div className="calc-row"><span style={{color:'var(--text2)'}}>Transporte</span><span className="pill pill-blue">{config.precioPorHora}€/h</span></div>
+        </div>
+        {Object.keys(ciudades).length>0&&(
+          <div className="card-lg">
+            <div className="section-title">🧠 Memoria de ciudades</div>
+            <div style={{fontSize:12,color:'var(--text2)',marginBottom:10}}>La app recuerda las horas de transporte por ciudad.</div>
+            {Object.entries(ciudades).map(([ciudad,horas])=>(
+              <div key={ciudad} className="settings-row">
+                <div><div className="settings-label">{ciudad}</div><div className="settings-sub">Se autorellena al elegir esta ciudad</div></div>
+                <div style={{display:'flex',alignItems:'center',gap:6}}>
+                  <input className="settings-input" type="number" value={horas} step="0.5" min="0" style={{width:56}} onChange={e=>updateCiudadHoras(ciudad,e.target.value)}/>
+                  <span style={{fontSize:12,color:'var(--text2)'}}>h</span>
+                  <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text3)'}} onClick={()=>deleteCiudad(ciudad)}><i className="ti ti-x" style={{fontSize:16}}></i></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="card-lg">
+          <div className="section-title">Exportar</div>
+          <button className="btn btn-secondary" style={{marginBottom:10}} onClick={()=>exportPDF(turnos,bonos,analisis,config)}>
+            <i className="ti ti-file-type-pdf"></i>Exportar PDF completo
+          </button>
+          <button className="btn btn-secondary" onClick={exportCSV}>
+            <i className="ti ti-file-spreadsheet"></i>Exportar CSV ({nReal} turnos + {nGhost} fantasmas + {bonos.length} bonos)
+          </button>
+        </div>
+        <div className="card" style={{textAlign:'center'}}>
+          <div style={{fontSize:11,color:'var(--text3)'}}>MisTurnos Cruz Roja · v3.0</div>
+          <div style={{fontSize:11,color:'var(--text3)',marginTop:4}}>Datos guardados localmente en tu dispositivo</div>
+        </div>
+        <div style={{height:20}}></div>
+      </div>
+    </div>
+  );
+}
+
+// ── BONOS ──
+const TIPO_BONO=[
+  {id:'fijo',label:'Bono fijo',icon:'ti-star',color:'var(--amber)'},
+  {id:'objetivo',label:'Por objetivo',icon:'ti-target',color:'var(--green)'},
+  {id:'especial',label:'Especial',icon:'ti-diamond',color:'var(--blue)'},
+  {id:'incentivo',label:'Incentivo',icon:'ti-rocket',color:'var(--purple)'},
+  {id:'otro',label:'Otro',icon:'ti-plus-circle',color:'var(--text2)'},
+];
+function BonosScreen({bonos,setBonos}){
+  const [showForm,setShowForm]=useState(false);
+  const [editBono,setEditBono]=useState(null);
+  const [fecha,setFecha]=useState(new Date().toISOString().slice(0,10));
+  const [tipo,setTipo]=useState('fijo');
+  const [concepto,setConcepto]=useState('');
+  const [importe,setImporte]=useState('');
+  const [notas,setNotas]=useState('');
+  function openNew(){setEditBono(null);setFecha(new Date().toISOString().slice(0,10));setTipo('fijo');setConcepto('');setImporte('');setNotas('');setShowForm(true);}
+  function openEdit(b){setEditBono(b);setFecha(b.fecha);setTipo(b.tipo);setConcepto(b.concepto);setImporte(String(b.importe));setNotas(b.notas||'');setShowForm(true);}
+  function handleSave(){
+    if(!importe||Number(importe)<=0){alert('Introduce un importe válido');return;}
+    if(!concepto.trim()){alert('Escribe un concepto');return;}
+    const bono={id:editBono?editBono.id:Date.now().toString(),fecha,tipo,concepto:concepto.trim(),importe:Number(importe),notas:notas.trim()};
+    const updated=editBono?bonos.map(b=>b.id===bono.id?bono:b):[...bonos,bono];
+    saveBonos(updated);setBonos(updated);setShowForm(false);
+  }
+  function handleDelete(id){if(confirm('¿Eliminar?')){const u=bonos.filter(b=>b.id!==id);saveBonos(u);setBonos(u);}}
+  const total=bonos.reduce((a,b)=>a+b.importe,0);
+  const sorted=[...bonos].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  if(showForm)return(
+    <div>
+      <div className="topbar">
+        <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)',display:'flex',alignItems:'center',gap:6}} onClick={()=>setShowForm(false)}><i className="ti ti-arrow-left" style={{fontSize:20}}></i>Volver</button>
+        <span className="topbar-title">{editBono?'Editar bono':'Nuevo bono'}</span>
+        {editBono&&<button style={{background:'none',border:'none',cursor:'pointer',color:'var(--red)'}} onClick={()=>{handleDelete(editBono.id);setShowForm(false);}}><i className="ti ti-trash" style={{fontSize:20}}></i></button>}
+      </div>
+      <div className="screen">
+        <div className="form-group">
+          <label className="form-label">Tipo</label>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+            {TIPO_BONO.map(t=>(
+              <div key={t.id} className={'toggle-btn'+(tipo===t.id?' active':'')} onClick={()=>setTipo(t.id)} style={{display:'flex',alignItems:'center',gap:6,justifyContent:'center'}}>
+                <i className={'ti '+t.icon} style={{fontSize:15,color:tipo===t.id?'var(--red)':t.color}}></i>{t.label}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="form-group"><label className="form-label">Fecha</label><input type="date" className="form-input" value={fecha} onChange={e=>setFecha(e.target.value)}/></div>
+        <div className="form-group"><label className="form-label">Concepto</label><input type="text" className="form-input" value={concepto} onChange={e=>setConcepto(e.target.value)} placeholder="Ej: Bono campaña navideña..."/></div>
+        <div className="form-group"><label className="form-label">Importe (€)</label><input type="number" className="form-input" value={importe} onChange={e=>setImporte(e.target.value)} min="0" step="0.5" placeholder="0.00"/></div>
+        <div className="form-group"><label className="form-label">Notas</label><input type="text" className="form-input" value={notas} onChange={e=>setNotas(e.target.value)} placeholder="Opcional..."/></div>
+        <button className="btn btn-primary" style={{background:'var(--amber)'}} onClick={handleSave}><i className="ti ti-device-floppy"></i>{editBono?'Guardar':'Añadir bono'}</button>
+        <div style={{height:20}}></div>
+      </div>
+    </div>
+  );
+  return(
+    <div>
+      <div className="topbar">
+        <span className="topbar-title">Bonos</span>
+        <button className="btn" style={{background:'var(--amber)',color:'#fff',border:'none',width:'auto',padding:'6px 14px',fontSize:13}} onClick={openNew}><i className="ti ti-plus" style={{fontSize:16}}></i>Añadir</button>
+      </div>
+      <div className="screen">
+        <div className="hero-card">
+          <div className="hero-label">Total bonos</div>
+          <div className="hero-amount" style={{color:'var(--amber)'}}>{fmt(total)}</div>
+          <div className="hero-sub">{bonos.length} bono{bonos.length!==1?'s':''} registrado{bonos.length!==1?'s':''}</div>
+        </div>
+        {sorted.length===0&&<div className="empty"><i className="ti ti-star-off"></i>Sin bonos.<br/>Pulsa "Añadir" para registrar uno.</div>}
+        {sorted.map(b=>{
+          const t=TIPO_BONO.find(t=>t.id===b.tipo)||TIPO_BONO[4];
+          return(
+            <div className="turno-item" key={b.id} onClick={()=>openEdit(b)} style={{borderColor:'var(--amber-soft)'}}>
+              <div className="turno-icon" style={{background:'var(--amber-soft)'}}><i className={'ti '+t.icon} style={{color:'var(--amber)',fontSize:20}}></i></div>
+              <div className="turno-info"><div className="turno-lugar">{b.concepto}</div><div className="turno-detail">{b.fecha} · <span style={{color:t.color}}>{t.label}</span>{b.notas?' · '+b.notas:''}</div></div>
+              <div className="turno-amount"><div className="turno-total" style={{color:'var(--amber)'}}>{fmt(b.importe)}</div></div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── COMPARE ──
+function CompareScreen({turnos,analisis,setAnalisis,config}){
+  const [vista,setVista]=useState('lista');
+  const [topActual,setTopActual]=useState(null);
+  const [semana,setSemana]=useState('');
+  const emptyFilas=()=>Array.from({length:10},(_,i)=>({posicion:i+1,nombre:'',boletos:'',media:''}));
+  const [filas,setFilas]=useState(emptyFilas());
+  const real=turnos.filter(t=>!t.fantasma);
+  const miMediaBoletos=real.length>0?(real.reduce((a,t)=>a+(t.boletos||0),0)/real.reduce((a,t)=>a+t.numTurnos,0)):0;
+  const miNombre=(config.miNombre||'').toLowerCase();
+  function abrirNuevo(){setTopActual(null);setSemana('');setFilas(emptyFilas());setVista('nuevo');}
+  function abrirEditar(a){
+    setTopActual(a);setSemana(a.semana);
+    const allDatos=[...(a.datos||[]),...(a.miEntradaReal?[a.miEntradaReal]:[])].sort((x,y)=>x.posicion-y.posicion);
+    const rows=Array.from({length:Math.max(10,allDatos.length)},(_,i)=>{const d=allDatos[i]||{};return{posicion:i+1,nombre:d.nombre||'',boletos:d.boletos!=null?String(d.boletos):'',media:d.media!=null?String(d.media):'',esMio:d.esMio||false};});
+    setFilas(rows);setVista('nuevo');
+  }
+  function setFila(i,campo,val){setFilas(f=>f.map((r,idx)=>idx===i?{...r,[campo]:val}:r));}
+  function guardar(){
+    if(!semana.trim()){alert('Escribe el nombre de la semana');return;}
+    const datosValidos=filas.filter(f=>f.nombre.trim()&&f.boletos!=='').map(f=>{
+      const nombreLow=f.nombre.toLowerCase();
+      const esYo=miNombre&&miNombre.split(' ').filter(p=>p.length>2).every(p=>nombreLow.includes(p));
+      return{posicion:f.posicion,nombre:f.nombre.trim(),boletos:Number(f.boletos)||0,media:f.media!==''?Number(f.media):null,esMio:esYo};
+    });
+    const datosGrupo=datosValidos.filter(d=>!d.esMio);
+    const miEntrada=datosValidos.find(d=>d.esMio)||null;
+    const entry={id:topActual?topActual.id:Date.now().toString(),fecha:new Date().toISOString().slice(0,10),semana:semana.trim(),totalPersonas:datosValidos.length,datos:datosGrupo,miEntradaReal:miEntrada,miPosicion:miEntrada?.posicion||null};
+    const updated=topActual?analisis.map(a=>a.id===entry.id?entry:a):[...analisis,entry];
+    saveAnalisis(updated);setAnalisis(updated);setVista('lista');
+  }
+  function eliminar(id){if(confirm('¿Eliminar?')){const u=analisis.filter(a=>a.id!==id);saveAnalisis(u);setAnalisis(u);}}
+  const todasP=analisis.flatMap(a=>a.datos||[]);
+  const mediaGrupo=todasP.length>0?(todasP.reduce((s,p)=>s+(p.boletos||0),0)/todasP.length):null;
+  const top1Media=analisis.length>0?(analisis.reduce((s,a)=>{const t=a.datos&&a.datos[0];return s+(t?t.boletos||0:0);},0)/analisis.length):null;
+  const miPercentil=mediaGrupo!=null&&miMediaBoletos>0?(todasP.filter(p=>(p.boletos||0)<miMediaBoletos).length/todasP.length*100):null;
+
+  if(vista==='nuevo')return(
+    <div>
+      <div className="topbar">
+        <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)',display:'flex',alignItems:'center',gap:6}} onClick={()=>setVista('lista')}><i className="ti ti-arrow-left" style={{fontSize:20}}></i>Volver</button>
+        <span className="topbar-title">{topActual?'Editar top':'Nuevo top'}</span>
+        <button style={{background:'var(--blue)',color:'#fff',border:'none',borderRadius:6,padding:'6px 14px',fontSize:13,fontWeight:600,cursor:'pointer'}} onClick={guardar}>Guardar</button>
+      </div>
+      <div className="screen">
+        <div className="form-group"><label className="form-label">Nombre de la semana</label><input className="form-input" type="text" value={semana} onChange={e=>setSemana(e.target.value)} placeholder="Ej: Semana 27 mayo · Alicante"/></div>
+        <div style={{background:'var(--blue-soft)',border:'1px solid var(--blue)',borderRadius:8,padding:'10px 12px',marginBottom:14,fontSize:12,color:'var(--blue)'}}>
+          Copia los datos fila por fila. Las filas vacías se ignoran.
+          {miNombre&&<><br/><span style={{color:'var(--green)'}}>✓ Si "{config.miNombre}" aparece, se detecta y excluye de la comparativa.</span></>}
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'28px 1fr 64px 56px',gap:4,marginBottom:4,padding:'0 2px'}}>
+          <div style={{fontSize:10,color:'var(--text3)',fontWeight:700,textAlign:'center'}}>#</div>
+          <div style={{fontSize:10,color:'var(--text3)',fontWeight:700}}>NOMBRE</div>
+          <div style={{fontSize:10,color:'var(--text3)',fontWeight:700,textAlign:'center'}}>BOLETOS</div>
+          <div style={{fontSize:10,color:'var(--text3)',fontWeight:700,textAlign:'center'}}>MEDIA</div>
+        </div>
+        {filas.map((f,i)=>(
+          <div key={i} style={{display:'grid',gridTemplateColumns:'28px 1fr 64px 56px',gap:4,marginBottom:4,alignItems:'center'}}>
+            <div style={{width:24,height:24,borderRadius:6,background:i===0?'var(--amber-soft)':i===1?'var(--surface2)':i===2?'var(--purple-soft)':'var(--surface2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:800,color:i===0?'var(--amber)':i<=2?'var(--purple)':'var(--text3)'}}>{i+1}</div>
+            <input className="form-input" style={{padding:'8px 10px',fontSize:13}} type="text" value={f.nombre} onChange={e=>setFila(i,'nombre',e.target.value)} placeholder={'Persona '+(i+1)}/>
+            <input className="form-input" style={{padding:'8px 6px',fontSize:13,textAlign:'center'}} type="number" value={f.boletos} onChange={e=>setFila(i,'boletos',e.target.value)} placeholder="—"/>
+            <input className="form-input" style={{padding:'8px 6px',fontSize:13,textAlign:'center'}} type="number" value={f.media} onChange={e=>setFila(i,'media',e.target.value)} placeholder="—"/>
+          </div>
+        ))}
+        <button className="btn btn-secondary" style={{marginTop:8,padding:'8px'}} onClick={()=>setFilas(f=>[...f,{posicion:f.length+1,nombre:'',boletos:'',media:''}])}><i className="ti ti-plus"></i>Añadir fila</button>
+        <div style={{height:20}}></div>
+      </div>
+    </div>
+  );
+
+  return(
+    <div>
+      <div className="topbar">
+        <span className="topbar-title">Tops semanales</span>
+        <button className="btn" style={{background:'var(--blue)',color:'#fff',border:'none',width:'auto',padding:'6px 14px',fontSize:13,display:'flex',alignItems:'center',gap:4}} onClick={abrirNuevo}><i className="ti ti-plus" style={{fontSize:15}}></i>Nuevo top</button>
+      </div>
+      <div className="screen">
+        {miPercentil!=null?(
+          <>
+            <div className="hero-card" style={{background:'linear-gradient(135deg,#4f8ef720,#a78bfa20)'}}>
+              <div className="hero-label">Tu posición global</div>
+              <div className="hero-amount" style={{fontSize:32,color:'var(--blue)'}}>Top {(100-miPercentil).toFixed(0)}%</div>
+              <div className="hero-sub">Superas al <span style={{color:'var(--green)'}}>{miPercentil.toFixed(0)}%</span> de vendedores · {todasP.length} registros</div>
+            </div>
+            <div className="stat-row">
+              <div className="stat"><div className="stat-val" style={{fontSize:17,color:'var(--blue)'}}>{miMediaBoletos.toFixed(1)}</div><div className="stat-lbl">Tu media bol/turno</div></div>
+              <div className="stat"><div className="stat-val" style={{fontSize:17,color:'var(--text2)'}}>{mediaGrupo.toFixed(1)}</div><div className="stat-lbl">Media del grupo</div></div>
+            </div>
+            <div className="stat-row">
+              <div className="stat"><div className="stat-val" style={{fontSize:17,color:'var(--amber)'}}>{top1Media.toFixed(1)}</div><div className="stat-lbl">Media boletos #1</div></div>
+              <div className="stat"><div className="stat-val" style={{fontSize:17,color:miMediaBoletos>=mediaGrupo?'var(--green)':'var(--red)'}}>{miMediaBoletos>=mediaGrupo?'+':''}{(miMediaBoletos-mediaGrupo).toFixed(1)}</div><div className="stat-lbl">vs grupo</div></div>
+            </div>
+          </>
+        ):<div className="empty"><i className="ti ti-chart-bar"></i>Añade tops para ver<br/>tu comparativa.</div>}
+        <div className="section-title">Tops registrados ({analisis.length})</div>
+        {[...analisis].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(a=>{
+          const mediaB=a.datos.length>0?(a.datos.reduce((s,p)=>s+(p.boletos||0),0)/a.datos.length):0;
+          const top1=a.datos[0];
+          const dif=miMediaBoletos-mediaB;
+          return(
+            <div className="card" key={a.id}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
+                <div><div style={{fontSize:14,fontWeight:700}}>{a.semana}</div><div style={{fontSize:11,color:'var(--text2)',marginTop:2}}>{a.totalPersonas} personas · {a.fecha}</div></div>
+                <div style={{display:'flex',gap:8}}>
+                  <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text3)'}} onClick={()=>abrirEditar(a)}><i className="ti ti-pencil" style={{fontSize:17}}></i></button>
+                  <button style={{background:'none',border:'none',cursor:'pointer',color:'var(--text3)'}} onClick={()=>eliminar(a.id)}><i className="ti ti-trash" style={{fontSize:17}}></i></button>
+                </div>
+              </div>
+              <div className="stat-row" style={{marginBottom:8}}>
+                <div className="stat"><div className="stat-val" style={{fontSize:15,color:'var(--amber)'}}>{top1?.boletos||'—'}</div><div className="stat-lbl">Boletos #1</div></div>
+                <div className="stat"><div className="stat-val" style={{fontSize:15}}>{mediaB.toFixed(1)}</div><div className="stat-lbl">Media grupo</div></div>
+              </div>
+              <div style={{fontSize:12,padding:'7px 10px',borderRadius:6,background:dif>=0?'var(--green-soft)':'var(--red-soft)',color:dif>=0?'var(--green)':'var(--red)',fontWeight:600,marginBottom:8}}>{dif>=0?'↑ Por encima':'↓ Por debajo'} · {dif>=0?'+':''}{dif.toFixed(1)} boletos vs media</div>
+              {a.datos.slice(0,10).map((p,idx)=>(
+                <div key={idx} style={{display:'flex',alignItems:'center',gap:8,padding:'5px 0',borderBottom:'0.5px solid var(--border)'}}>
+                  <div style={{width:22,height:22,borderRadius:5,background:p.posicion===1?'var(--amber-soft)':p.posicion===2?'var(--surface2)':p.posicion===3?'var(--purple-soft)':'var(--surface2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:800,color:p.posicion===1?'var(--amber)':p.posicion<=3?'var(--purple)':'var(--text3)',flexShrink:0}}>{p.posicion}</div>
+                  <div style={{flex:1,fontSize:12,color:'var(--text2)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.nombre}</div>
+                  {p.media!=null&&<div style={{fontSize:10,color:'var(--text3)',marginRight:2}}>m{p.media}</div>}
+                  <div style={{fontSize:12,fontWeight:700,color:(p.boletos||0)>=miMediaBoletos?'var(--text)':'var(--text3)',flexShrink:0}}>{p.boletos}</div>
+                </div>
+              ))}
+              {a.miEntradaReal&&(
+                <div style={{marginTop:8,padding:'8px 10px',borderRadius:6,background:'var(--blue-soft)',border:'1px solid var(--blue)',display:'flex',alignItems:'center',gap:8}}>
+                  <i className="ti ti-user" style={{color:'var(--blue)',fontSize:16}}></i>
+                  <div style={{flex:1}}><div style={{fontSize:12,fontWeight:700,color:'var(--blue)'}}>Tú — Posición #{a.miEntradaReal.posicion}</div><div style={{fontSize:11,color:'var(--text2)'}}>{a.miEntradaReal.boletos} boletos{a.miEntradaReal.media!=null?' · media '+a.miEntradaReal.media:''}</div></div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <div style={{height:20}}></div>
+      </div>
+    </div>
+  );
+}
+
+// ── USUARIOS ──
+const ADMIN_PASS='051909';
+function getUsuarios(){
+  try{
+    const u=JSON.parse(localStorage.getItem('crusuarios'));
+    if(u)return u;
+  }catch{}
+  // Migrar datos existentes a Marcos
+  const marcosData={
+    id:'marcos',nombre:'Marcos Antón Pina',pass:'051909',
+    turnos:getTurnos(),bonos:getBonos(),analisis:getAnalisis(),
+    config:{...DEFAULT_CONFIG,miNombre:'Marcos Antón Pina'},
+    ciudades:getCiudades()
+  };
+  const inicial=[marcosData];
+  localStorage.setItem('crusuarios',JSON.stringify(inicial));
+  return inicial;
+}
+function saveUsuarios(u){localStorage.setItem('crusuarios',JSON.stringify(u));}
+function getUserData(uid){
+  const us=getUsuarios();
+  const u=us.find(x=>x.id===uid);
+  if(!u)return null;
+  return{
+    turnos:u.turnos||[],bonos:u.bonos||[],analisis:u.analisis||[],
+    config:{...DEFAULT_CONFIG,...(u.config||{}),miNombre:u.nombre},
+    ciudades:u.ciudades||{}
+  };
+}
+function saveUserData(uid,data){
+  const us=getUsuarios();
+  const idx=us.findIndex(x=>x.id===uid);
+  if(idx>=0){
+    us[idx]={...us[idx],...data};
+    saveUsuarios(us);
+  }
+}
+
+// ── LOGIN SCREEN ──
+function LoginScreen({onLogin}){
+  const [modo,setModo]=useState(null); // null | 'admin' | 'user'
+  const [pass,setPass]=useState('');
+  const [passError,setPassError]=useState(false);
+  const [usuarioSel,setUsuarioSel]=useState('');
+  const [passUser,setPassUser]=useState('');
+  const [passUserError,setPassUserError]=useState(false);
+  const usuarios=getUsuarios();
+
+  function loginAdmin(){
+    if(pass===ADMIN_PASS){onLogin({role:'admin',uid:null});}
+    else{setPassError(true);setTimeout(()=>setPassError(false),1500);}
+  }
+  function loginUser(){
+    const u=usuarios.find(x=>x.id===usuarioSel);
+    if(!u){setPassUserError(true);return;}
+    if(u.pass===passUser){onLogin({role:'user',uid:u.id,nombre:u.nombre});}
+    else{setPassUserError(true);setTimeout(()=>setPassUserError(false),1500);}
+  }
+
+  return(
+    <div style={{minHeight:'100vh',background:'var(--bg)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:24}}>
+      <div style={{width:'100%',maxWidth:360}}>
+        {/* ── Cruz Roja Hero Widget ── */}
+        <div className="cr-hero-widget" style={{textAlign:'center',marginBottom:40,position:'relative'}}>
+          {/* Orbiting particles */}
+          <div className="cr-orbit-container" style={{position:'relative',width:160,height:160,margin:'0 auto 20px',display:'flex',alignItems:'center',justifyContent:'center'}}>
+            {/* Outer glow ring */}
+            <div className="cr-glow-ring" style={{position:'absolute',width:160,height:160,borderRadius:'50%',border:'1.5px solid rgba(232,72,85,0.25)',animation:'crRingPulse 3s ease-in-out infinite'}}></div>
+            <div className="cr-glow-ring2" style={{position:'absolute',width:130,height:130,borderRadius:'50%',border:'1px solid rgba(232,72,85,0.15)',animation:'crRingPulse 3s ease-in-out infinite 1s'}}></div>
+            {/* Orbiting dot */}
+            <div style={{position:'absolute',width:160,height:160,animation:'crOrbit 4s linear infinite'}}>
+              <div style={{width:8,height:8,background:'#e84855',borderRadius:'50%',position:'absolute',top:0,left:'50%',transform:'translateX(-50%)',boxShadow:'0 0 8px #e84855'}}></div>
+            </div>
+            <div style={{position:'absolute',width:130,height:130,animation:'crOrbit 6s linear infinite reverse'}}>
+              <div style={{width:5,height:5,background:'rgba(232,72,85,0.6)',borderRadius:'50%',position:'absolute',top:0,left:'50%',transform:'translateX(-50%)',boxShadow:'0 0 5px #e84855'}}></div>
+            </div>
+            {/* Main cross circle */}
+            <div className="cr-main-circle" style={{width:96,height:96,background:'linear-gradient(145deg,#e84855,#c0212e)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 0 0 6px rgba(232,72,85,0.12),0 8px 32px rgba(232,72,85,0.4)',animation:'crHeartbeat 2.5s ease-in-out infinite',position:'relative',zIndex:2}}>
+              {/* Cruz SVG */}
+              <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                <rect x="18" y="6" width="12" height="36" rx="4" fill="white"/>
+                <rect x="6" y="18" width="36" height="12" rx="4" fill="white"/>
+              </svg>
+            </div>
+          </div>
+          {/* Title with shimmer */}
+          <div style={{position:'relative',display:'inline-block'}}>
+            <div style={{fontSize:26,fontWeight:900,letterSpacing:'-0.8px',background:'linear-gradient(90deg,#f0eff8,#e84855,#f0eff8)',backgroundSize:'200% auto',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',animation:'crShimmer 4s linear infinite'}}>MisTurnos</div>
+          </div>
+          <div style={{fontSize:12,color:'var(--text3)',marginTop:6,letterSpacing:'2px',textTransform:'uppercase',fontWeight:600}}>Cruz Roja · Gestión de turnos</div>
+          {/* Animated stat pills */}
+          <div style={{display:'flex',gap:8,justifyContent:'center',marginTop:16}}>
+            <div className="cr-pill-anim" style={{background:'rgba(232,72,85,0.1)',border:'0.5px solid rgba(232,72,85,0.3)',borderRadius:20,padding:'5px 12px',fontSize:11,color:'var(--red)',fontWeight:700,animation:'crFadeUp 0.6s ease both 0.1s',opacity:0}}>
+              <i className="ti ti-clock" style={{fontSize:11,marginRight:4}}></i>Turnos
+            </div>
+            <div className="cr-pill-anim" style={{background:'rgba(34,197,94,0.1)',border:'0.5px solid rgba(34,197,94,0.3)',borderRadius:20,padding:'5px 12px',fontSize:11,color:'var(--green)',fontWeight:700,animation:'crFadeUp 0.6s ease both 0.25s',opacity:0}}>
+              <i className="ti ti-coin-euro" style={{fontSize:11,marginRight:4}}></i>Ingresos
+            </div>
+            <div className="cr-pill-anim" style={{background:'rgba(79,142,247,0.1)',border:'0.5px solid rgba(79,142,247,0.3)',borderRadius:20,padding:'5px 12px',fontSize:11,color:'var(--blue)',fontWeight:700,animation:'crFadeUp 0.6s ease both 0.4s',opacity:0}}>
+              <i className="ti ti-ticket" style={{fontSize:11,marginRight:4}}></i>Boletos
+            </div>
+          </div>
+        </div>
+
+        {!modo&&(
+          <div style={{display:'flex',flexDirection:'column',gap:12}}>
+            <button onClick={()=>setModo('admin')} style={{background:'var(--red)',color:'#fff',border:'none',borderRadius:12,padding:'16px',fontSize:15,fontWeight:700,cursor:'pointer',display:'flex',alignItems:'center',gap:12}}>
+              <i className="ti ti-shield-lock" style={{fontSize:22}}></i>
+              <div style={{textAlign:'left'}}>
+                <div>Entrar como Administrador</div>
+                <div style={{fontSize:11,opacity:.8,fontWeight:400,marginTop:2}}>Acceso completo a todos los perfiles</div>
+              </div>
+            </button>
+            <button onClick={()=>setModo('user')} style={{background:'var(--surface)',color:'var(--text)',border:'0.5px solid var(--border2)',borderRadius:12,padding:'16px',fontSize:15,fontWeight:700,cursor:'pointer',display:'flex',alignItems:'center',gap:12}}>
+              <i className="ti ti-user" style={{fontSize:22}}></i>
+              <div style={{textAlign:'left'}}>
+                <div>Entrar como Participante</div>
+                <div style={{fontSize:11,color:'var(--text2)',fontWeight:400,marginTop:2}}>Accede a tu perfil personal</div>
+              </div>
+            </button>
+          </div>
+        )}
+
+        {modo==='admin'&&(
+          <div style={{background:'var(--surface)',border:'0.5px solid var(--border2)',borderRadius:16,padding:24}}>
+            <div style={{fontSize:15,fontWeight:700,marginBottom:4}}>Acceso administrador</div>
+            <div style={{fontSize:12,color:'var(--text2)',marginBottom:20}}>Introduce la contraseña maestra</div>
+            <input type="password" className="form-input" value={pass} onChange={e=>setPass(e.target.value)} onKeyDown={e=>e.key==='Enter'&&loginAdmin()} placeholder="Contraseña" style={{marginBottom:12,borderColor:passError?'var(--red)':'',fontSize:18,letterSpacing:4,textAlign:'center'}} autoFocus/>
+            {passError&&<div style={{color:'var(--red)',fontSize:12,textAlign:'center',marginBottom:8}}>Contraseña incorrecta</div>}
+            <button onClick={loginAdmin} style={{background:'var(--red)',color:'#fff',border:'none',borderRadius:8,padding:'12px',fontSize:14,fontWeight:700,cursor:'pointer',width:'100%',marginBottom:10}}>Entrar</button>
+            <button onClick={()=>{setModo(null);setPass('');}} style={{background:'none',border:'none',color:'var(--text2)',fontSize:13,cursor:'pointer',width:'100%'}}>← Volver</button>
+          </div>
+        )}
+
+        {modo==='user'&&(
+          <div style={{background:'var(--surface)',border:'0.5px solid var(--border2)',borderRadius:16,padding:24}}>
+            <div style={{fontSize:15,fontWeight:700,marginBottom:4}}>Acceso participante</div>
+            <div style={{fontSize:12,color:'var(--text2)',marginBottom:20}}>Selecciona tu nombre e introduce tu contraseña</div>
+            <label className="form-label">Tu nombre</label>
+            <select className="form-input" value={usuarioSel} onChange={e=>setUsuarioSel(e.target.value)} style={{marginBottom:12}}>
+              <option value="">Seleccionar...</option>
+              {usuarios.map(u=><option key={u.id} value={u.id}>{u.nombre}</option>)}
+            </select>
+            <label className="form-label">Contraseña</label>
+            <input type="password" className="form-input" value={passUser} onChange={e=>setPassUser(e.target.value)} onKeyDown={e=>e.key==='Enter'&&loginUser()} placeholder="Tu contraseña personal" style={{marginBottom:12,borderColor:passUserError?'var(--red)':'',fontSize:18,letterSpacing:4,textAlign:'center'}}/>
+            {passUserError&&<div style={{color:'var(--red)',fontSize:12,textAlign:'center',marginBottom:8}}>Contraseña incorrecta</div>}
+            <button onClick={loginUser} style={{background:'var(--surface2)',color:'var(--text)',border:'0.5px solid var(--border2)',borderRadius:8,padding:'12px',fontSize:14,fontWeight:700,cursor:'pointer',width:'100%',marginBottom:10}}>Entrar</button>
+            <button onClick={()=>{setModo(null);setPassUser('');}} style={{background:'none',border:'none',color:'var(--text2)',fontSize:13,cursor:'pointer',width:'100%'}}>← Volver</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── ADMIN PANEL ──
+function AdminPanel({onSelectUser,onLogout}){
+  const [usuarios,setUsuarios]=useState(()=>getUsuarios());
+  const [showForm,setShowForm]=useState(false);
+  const [editUser,setEditUser]=useState(null);
+  const [nombre,setNombre]=useState('');
+  const [pass,setPass]=useState('');
+  const [passError,setPassError]=useState('');
+
+  function openNew(){setEditUser(null);setNombre('');setPass('');setPassError('');setShowForm(true);}
+  function openEdit(u){setEditUser(u);setNombre(u.nombre);setPass(u.pass);setPassError('');setShowForm(true);}
+
+  function handleSave(){
+    if(!nombre.trim()){setPassError('El nombre es obligatorio');return;}
+    if(!pass.trim()||pass.length<3){setPassError('La contraseña debe tener al menos 3 caracteres');return;}
+    const us=getUsuarios();
+    if(editUser){
+      const idx=us.findIndex(x=>x.id===editUser.id);
+      if(idx>=0){us[idx]={...us[idx],nombre:nombre.trim(),pass:pass.trim()};}
+    } else {
+      const id='u'+Date.now();
+      us.push({id,nombre:nombre.trim(),pass:pass.trim(),turnos:[],bonos:[],analisis:[],config:{...DEFAULT_CONFIG,miNombre:nombre.trim()},ciudades:{}});
+    }
+    saveUsuarios(us);setUsuarios([...us]);setShowForm(false);
+  }
+
+  function handleDelete(uid){
+    if(uid==='marcos'){alert('No puedes eliminar el perfil de Marcos');return;}
+    if(!confirm('¿Eliminar este usuario y todos sus datos?'))return;
+    const us=getUsuarios().filter(x=>x.id!==uid);
+    saveUsuarios(us);setUsuarios([...us]);
+  }
+
+  function verPerfil(u){
+    onSelectUser({role:'admin',uid:u.id,nombre:u.nombre,viewingAs:u.nombre});
+  }
+
+  if(showForm)return(
+    <div style={{minHeight:'100vh',background:'var(--bg)',padding:24,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}>
+      <div style={{width:'100%',maxWidth:360,background:'var(--surface)',border:'0.5px solid var(--border2)',borderRadius:16,padding:24}}>
+        <div style={{fontSize:16,fontWeight:700,marginBottom:20}}>{editUser?'Editar usuario':'Nuevo usuario'}</div>
+        <div className="form-group">
+          <label className="form-label">Nombre completo</label>
+          <input type="text" className="form-input" value={nombre} onChange={e=>setNombre(e.target.value)} placeholder="Nombre Apellido"/>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Contraseña personal</label>
+          <input type="text" className="form-input" value={pass} onChange={e=>setPass(e.target.value)} placeholder="Min. 3 caracteres"/>
+          <div style={{fontSize:11,color:'var(--text3)',marginTop:4}}>Esta contraseña se la darás al participante</div>
+        </div>
+        {passError&&<div style={{color:'var(--red)',fontSize:12,marginBottom:12}}>{passError}</div>}
+        <button onClick={handleSave} style={{background:'var(--red)',color:'#fff',border:'none',borderRadius:8,padding:'12px',fontSize:14,fontWeight:700,cursor:'pointer',width:'100%',marginBottom:10}}>{editUser?'Guardar cambios':'Crear usuario'}</button>
+        <button onClick={()=>setShowForm(false)} style={{background:'none',border:'none',color:'var(--text2)',fontSize:13,cursor:'pointer',width:'100%'}}>Cancelar</button>
+      </div>
+    </div>
+  );
+
+  return(
+    <div style={{maxWidth:420,margin:'0 auto',minHeight:'100vh',paddingBottom:20}}>
+      <div className="topbar">
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <div className="logo-dot" style={{background:'var(--red)'}}>CR</div>
+          <div>
+            <div style={{fontSize:15,fontWeight:700}}>Panel Admin</div>
+            <div style={{fontSize:11,color:'var(--text2)'}}>Gestión de usuarios</div>
+          </div>
+        </div>
+        <button onClick={onLogout} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)',fontSize:13,display:'flex',alignItems:'center',gap:4}}>
+          <i className="ti ti-logout" style={{fontSize:18}}></i>
+        </button>
+      </div>
+      <div className="screen">
+        <div style={{background:'var(--red-soft)',border:'0.5px solid var(--red)',borderRadius:12,padding:'12px 16px',marginBottom:16,display:'flex',alignItems:'center',gap:10}}>
+          <i className="ti ti-shield-lock" style={{color:'var(--red)',fontSize:20}}></i>
+          <div>
+            <div style={{fontSize:13,fontWeight:700,color:'var(--red)'}}>Modo Administrador</div>
+            <div style={{fontSize:11,color:'var(--text2)'}}>Tienes acceso completo a todos los perfiles</div>
+          </div>
+        </div>
+
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+          <div className="section-title" style={{margin:0}}>Usuarios ({usuarios.length})</div>
+          <button onClick={openNew} style={{background:'var(--red)',color:'#fff',border:'none',borderRadius:8,padding:'7px 14px',fontSize:13,fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
+            <i className="ti ti-plus" style={{fontSize:15}}></i>Añadir
+          </button>
+        </div>
+
+        {usuarios.map(u=>{
+          const data=getUserData(u.id);
+          const nTurnos=(data?.turnos||[]).filter(t=>!t.fantasma).length;
+          const totalGanado=(data?.turnos||[]).filter(t=>!t.fantasma).reduce((a,t)=>a+calcTurno(t,data.config).total,0)+(data?.bonos||[]).reduce((a,b)=>a+b.importe,0);
+          const esMarcos=u.id==='marcos';
+          return(
+            <div key={u.id} style={{background:'var(--surface)',border:'0.5px solid var(--border)',borderRadius:14,padding:'14px 16px',marginBottom:10}}>
+              <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:10}}>
+                <div style={{width:40,height:40,background:esMarcos?'var(--red-soft)':'var(--surface2)',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,fontWeight:800,color:esMarcos?'var(--red)':'var(--text2)',flexShrink:0}}>
+                  {u.nombre.charAt(0).toUpperCase()}
+                </div>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:14,fontWeight:700}}>{u.nombre}{esMarcos&&<span className="badge badge-red" style={{marginLeft:6}}>Admin</span>}</div>
+                  <div style={{fontSize:11,color:'var(--text2)',marginTop:2}}>{nTurnos} turnos · {fmt(totalGanado)} ganados</div>
+                </div>
+                <div style={{display:'flex',gap:6}}>
+                  <button onClick={()=>openEdit(u)} style={{background:'var(--surface2)',border:'none',borderRadius:6,padding:'6px 8px',cursor:'pointer',color:'var(--text2)'}}><i className="ti ti-pencil" style={{fontSize:15}}></i></button>
+                  {!esMarcos&&<button onClick={()=>handleDelete(u.id)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text3)'}}><i className="ti ti-trash" style={{fontSize:15}}></i></button>}
+                </div>
+              </div>
+              <button onClick={()=>verPerfil(u)} style={{background:'var(--surface2)',border:'0.5px solid var(--border2)',borderRadius:8,padding:'9px',fontSize:13,fontWeight:600,cursor:'pointer',width:'100%',color:'var(--text)',display:'flex',alignItems:'center',justifyContent:'center',gap:6}}>
+                <i className="ti ti-eye" style={{fontSize:16}}></i>Ver perfil de {u.nombre.split(' ')[0]}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── APP ──
+function App(){
+  const [session,setSession]=useState(()=>{
+    try{return JSON.parse(sessionStorage.getItem('crsession'))||null;}catch{return null;}
+  });
+
+  function handleLogin(s){
+    sessionStorage.setItem('crsession',JSON.stringify(s));
+    setSession(s);
+  }
+  function handleLogout(){
+    sessionStorage.removeItem('crsession');
+    setSession(null);
+  }
+
+  if(!session)return <LoginScreen onLogin={handleLogin}/>;
+  if(session.role==='admin'&&!session.uid)return <AdminPanel onSelectUser={handleLogin} onLogout={handleLogout}/>;
+
+  // Usuario logueado (admin viendo un perfil, o participante)
+  const uid=session.uid;
+  const isAdminViewing=session.role==='admin';
+
+  function loadData(){return getUserData(uid)||{turnos:[],bonos:[],analisis:[],config:{...DEFAULT_CONFIG},ciudades:{}};}
+
+  const [screen,setScreen]=useState('home');
+  const [turnos,setTurnosState]=useState(()=>loadData().turnos);
+  const [bonos,setBonosState]=useState(()=>loadData().bonos);
+  const [analisis,setAnalisisState]=useState(()=>loadData().analisis);
+  const [config,setConfigState]=useState(()=>loadData().config);
+  const [editTurno,setEditTurno]=useState(null);
+
+  function setTurnos(t){setTurnosState(t);saveUserData(uid,{turnos:t});}
+  function setBonos(b){setBonosState(b);saveUserData(uid,{bonos:b});}
+  function setAnalisis(a){setAnalisisState(a);saveUserData(uid,{analisis:a});}
+  function setConfig(c){setConfigState(c);saveUserData(uid,{config:c});}
+
+  const tabs=[
+    {id:'home',icon:'ti-home',label:'Inicio'},
+    {id:'bonos',icon:'ti-star',label:'Bonos'},
+    {id:'compare',icon:'ti-users',label:'Tops'},
+    {id:'calendar',icon:'ti-calendar',label:'Cal.'},
+    {id:'stats',icon:'ti-chart-bar',label:'Stats'},
+  ];
+  const hideChrome=screen==='add'||screen==='settings';
+
+  return(
+    <div className="app">
+      {/* Banner admin viendo perfil */}
+      {isAdminViewing&&(
+        <div style={{background:'var(--red)',padding:'8px 16px',display:'flex',alignItems:'center',justifyContent:'space-between',position:'sticky',top:0,zIndex:200}}>
+          <div style={{fontSize:12,color:'#fff',fontWeight:600,display:'flex',alignItems:'center',gap:6}}>
+            <i className="ti ti-eye" style={{fontSize:14}}></i>Viendo perfil de {session.nombre}
+          </div>
+          <button onClick={()=>{sessionStorage.setItem('crsession',JSON.stringify({role:'admin',uid:null}));setSession({role:'admin',uid:null});}} style={{background:'rgba(255,255,255,.2)',border:'none',color:'#fff',borderRadius:6,padding:'4px 10px',fontSize:11,fontWeight:700,cursor:'pointer'}}>
+            ← Panel admin
+          </button>
+        </div>
+      )}
+      {screen==='home'&&<HomeScreen turnos={turnos} bonos={bonos} analisis={analisis} config={config} setScreen={setScreen} setEditTurno={setEditTurno} onLogout={!isAdminViewing?handleLogout:null} nombreUsuario={session.nombre}/>}
+      {screen==='add'&&<AddScreen turnos={turnos} setTurnos={setTurnos} config={config} editTurno={editTurno} setEditTurno={setEditTurno} setScreen={setScreen}/>}
+      {screen==='bonos'&&<BonosScreen bonos={bonos} setBonos={setBonos}/>}
+      {screen==='compare'&&<CompareScreen turnos={turnos} analisis={analisis} setAnalisis={setAnalisis} config={config}/>}
+      {screen==='stats'&&<StatsScreen turnos={turnos} config={config}/>}
+      {screen==='calendar'&&<CalendarScreen turnos={turnos} config={config} setEditTurno={setEditTurno} setScreen={setScreen}/>}
+      {screen==='settings'&&<SettingsScreen config={config} setConfig={setConfig} setScreen={setScreen} turnos={turnos} bonos={bonos} analisis={analisis}/>}
+      {!hideChrome&&<button className="fab" onClick={()=>{setEditTurno(null);setScreen('add');}}><i className="ti ti-plus"></i></button>}
+      {!hideChrome&&(
+        <div className="tab-bar">
+          {tabs.map(t=>(
+            <button key={t.id} className={'tab'+(screen===t.id?' active':'')} onClick={()=>setScreen(t.id)}>
+              <i className={'ti '+t.icon}></i><span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+ReactDOM.render(<App/>,document.getElementById('root'));
+</script>
+</body>
+</html>
